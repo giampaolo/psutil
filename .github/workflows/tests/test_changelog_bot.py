@@ -216,6 +216,14 @@ class TestLabels:
         )
         assert out.startswith("- :gh:`300`, :label:`breaking`: renamed.")
 
+    def test_cve_comes_first(self):
+        out = cb.inject_labels(
+            "- :gh:`300`: overflow.", ["critical", "cve", "windows"]
+        )
+        assert out.startswith(
+            "- :gh:`300`, :label:`cve`, :label:`critical`: overflow."
+        )
+
     def test_no_labels_no_badges(self):
         out = cb.inject_labels("- :gh:`300`: plain.", ["bug", "linux"])
         assert ":label:" not in out

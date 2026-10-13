@@ -41,6 +41,12 @@
     border-color: var(--label-memleak-border);
 }
 
+.cl-label-cve {
+    background: var(--label-cve-bg);
+    color: var(--label-cve-text);
+    border-color: var(--label-cve-border);
+}
+
 /* Printers drop backgrounds, which would leave the white text of
    .cl-label-critical invisible. */
 @media print {

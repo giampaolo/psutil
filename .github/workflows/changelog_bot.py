@@ -137,9 +137,9 @@ tracker and rejects the entry when a tag isn't backed by one.
 
 BADGE LABELS
 
-Do not write :label:`...` badges (critical, build-fail, memleak,
-breaking). The script derives them from the issue's labels on the
-tracker and adds them to the entry itself.
+Do not write :label:`...` badges (cve, critical, build-fail,
+memleak, breaking). The script derives them from the issue's labels on
+the tracker and adds them to the entry itself.
 
 RST FORMATTING
 
@@ -343,6 +343,7 @@ SECTIONS = (
 # Badge labels: (tracker label, badge name), in the order badges
 # appear in an entry and entries sort within a section.
 BADGES = (
+    ("cve", "cve"),
     ("critical", "critical"),
     ("build-fail", "build-fail"),
     ("memleak", "memleak"),

@@ -355,11 +355,12 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
   address-family / socket-type objects).
 - :gh:`2847`, [Windows], :label:`critical`: :func:`cpu_stats` read the context
   switches and syscalls counts from a buffer it had just freed.
-- :gh:`2934`, [Windows], :label:`critical`: :meth:`Process.memory_maps` could
-  crash the calling process with a stack buffer overflow if the inspected
-  process had a mapped file whose path is longer than 260 characters. The
-  buffer size was passed to ``GetMappedFileNameW()`` in bytes instead of
-  characters. Also, such paths are now returned in full instead of truncated.
+- :gh:`2934`, [Windows], :label:`cve`, :label:`critical`:
+  :meth:`Process.memory_maps` could crash the calling process with a stack
+  buffer overflow if the inspected process had a mapped file whose path is
+  longer than 260 characters. The buffer size was passed to
+  ``GetMappedFileNameW()`` in bytes instead of characters. Also, such paths are
+  now returned in full instead of truncated.
 - :gh:`2937`, [Windows], :label:`critical`: :func:`disk_io_counters` could let
   a disk driver write past the end of the ``DISK_PERFORMANCE`` buffer. When the
   driver asked for more space we retried passing a bigger size, but the buffer
@@ -546,10 +547,10 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes: UNIX**
 
-- :gh:`2877`, [UNIX], :label:`critical`: fix a one-byte stack buffer overflow
-  in :func:`users`. When ``ut_host`` fills the whole field it has no null
-  terminator, and the terminator was written one byte past the end of the local
-  buffer.
+- :gh:`2877`, [UNIX], :label:`cve`, :label:`critical`: fix a one-byte stack
+  buffer overflow in :func:`users`. When ``ut_host`` fills the whole field it
+  has no null terminator, and the terminator was written one byte past the end
+  of the local buffer.
 - :gh:`2789`, [AIX], :label:`build-fail`: fix compilation error caused by a
   typo (accidental space) in ``psutil_net_io_counters()``, introduced during a
   previous code reformatting.
@@ -1409,10 +1410,10 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`1616`, :label:`critical`: use of ``Py_DECREF`` instead of ``Py_CLEAR`` will
-  result in double ``free()`` and segfault (`CVE-2019-18874
-  <https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2019-18874>`__). (patch
-  by Riccardo Schirone)
+- :gh:`1616`, :label:`cve`, :label:`critical`: use of ``Py_DECREF`` instead of
+  ``Py_CLEAR`` will result in double ``free()`` and segfault
+  (`CVE-2019-18874 <https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2019-18874>`__).
+  (patch by Riccardo Schirone)
 - :gh:`1619`, [OpenBSD], :label:`build-fail`: compilation fails due to C syntax
   error. (patch by :user:`Nathan Houghton <n1000>`)
 - :gh:`1179`, [Linux]: :meth:`Process.cmdline` now handles processes that use

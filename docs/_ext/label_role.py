@@ -6,7 +6,7 @@
 
 from docutils import nodes
 
-LABELS = ("breaking", "critical", "build-fail", "memleak")
+LABELS = ("breaking", "critical", "build-fail", "memleak", "cve")
 
 
 def label_role(

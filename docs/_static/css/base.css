@@ -131,6 +131,9 @@
     --label-breaking-bg: #f4eefe;
     --label-breaking-text: #5c3fa3;
     --label-breaking-border: #e0d4fa;
+    --label-cve-bg: #1f2328;
+    --label-cve-text: #ffffff;
+    --label-cve-border: #1f2328;
 
     /* ================================================================== */
     /* Fonts                                                              */
@@ -272,6 +275,9 @@
     --label-breaking-bg: rgba(212, 197, 249, 0.14);
     --label-breaking-text: #cbb9f7;
     --label-breaking-border: rgba(212, 197, 249, 0.4);
+    --label-cve-bg: #000000;
+    --label-cve-text: #f0f0f0;
+    --label-cve-border: rgba(255, 255, 255, 0.35);
 }
 
 /* ====================================================================== */

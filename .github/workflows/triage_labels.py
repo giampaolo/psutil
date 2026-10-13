@@ -387,6 +387,7 @@ IGNORED_LABELS = {
     "need-more-info",
     "dependencies",
     "github_actions",
+    "cve",
 }
 
 AXES = ("type", "platform", "component", "severity")
