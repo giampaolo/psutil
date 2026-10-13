@@ -357,10 +357,11 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
   switches and syscalls counts from a buffer it had just freed.
 - :gh:`2934`, [Windows], :label:`cve`, :label:`critical`:
   :meth:`Process.memory_maps` could crash the calling process with a stack
-  buffer overflow if the inspected process had a mapped file whose path is
-  longer than 260 characters. The buffer size was passed to
-  ``GetMappedFileNameW()`` in bytes instead of characters. Also, such paths are
-  now returned in full instead of truncated.
+  buffer overflow when the inspected process had a mapped file whose path
+  exceeds 260 characters: the buffer size was passed to
+  ``GetMappedFileNameW()`` in bytes instead of characters. Any user can map
+  such a path, so a less privileged process could crash a more privileged one
+  inspecting it. Such paths are now also returned in full instead of truncated.
 - :gh:`2937`, [Windows], :label:`critical`: :func:`disk_io_counters` could let
   a disk driver write past the end of the ``DISK_PERFORMANCE`` buffer. When the
   driver asked for more space we retried passing a bigger size, but the buffer
@@ -547,10 +548,11 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes: UNIX**
 
-- :gh:`2877`, [UNIX], :label:`cve`, :label:`critical`: fix a one-byte stack
-  buffer overflow in :func:`users`. When ``ut_host`` fills the whole field it
-  has no null terminator, and the terminator was written one byte past the end
-  of the local buffer.
+- :gh:`2877`, [UNIX], :label:`cve`, :label:`critical`: :func:`users` had a
+  one-byte stack buffer overflow: when ``ut_host`` filled the entire field,
+  which then has no null terminator, the terminator was written one byte past
+  the end of the local buffer. The host value can come from an unprivileged
+  source.
 - :gh:`2789`, [AIX], :label:`build-fail`: fix compilation error caused by a
   typo (accidental space) in ``psutil_net_io_counters()``, introduced during a
   previous code reformatting.
@@ -786,9 +788,12 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`2496`, [Linux], :label:`cve`, :label:`critical`: Avoid segfault (a
-  cPython bug) on :meth:`Process.memory_maps` for processes that use hundreds
-  of GBs of memory.
+- :gh:`2496`, :label:`cve`, :label:`critical`: :meth:`Process.memory_maps`
+  could overflow the C stack and crash the interpreter when the inspected
+  process had a very large number of memory mappings. Grouped results were
+  built as nested lazy ``map()`` objects, which recursed one level per mapping
+  when evaluated. A process controls its own mapping count, so it could crash a
+  tool inspecting it. The flawed code was cross-platform, not Linux-only.
 - :gh:`2502`, [macOS]: :func:`virtual_memory` now uses ``host_statistics64``
   (same as ``vm_stat``), more accurate.
 
@@ -1554,8 +1559,10 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 - :gh:`1448`, [Windows], :label:`critical`: crash on import due to
   ``rtlIpv6AddressToStringA`` not available on Wine.
 - :gh:`1451`, [Windows], :label:`cve`, :label:`critical`:
-  :meth:`Process.memory_full_info` segfaults. ``NtQueryVirtualMemory`` is now
-  used instead of ``QueryWorkingSet`` to calculate :term:`USS` memory.
+  :meth:`Process.memory_full_info` could free an uninitialized pointer,
+  corrupting the heap, when ``QueryWorkingSet`` failed, e.g. if the inspected
+  process exited mid-call. It now uses ``NtQueryVirtualMemory`` to calculate
+  :term:`USS` memory.
 - :gh:`1329`, [AIX], :label:`build-fail`: psutil doesn't compile on AIX 6.1.
   (patch by :user:`Arnon Yaari <wiggin15>`)
 
@@ -1569,8 +1576,9 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 **API changes**
 
 - :gh:`1291`, [macOS], :label:`cve`, :label:`critical`, :label:`breaking`:
-  :meth:`Process.memory_maps` was removed because inherently broken (segfault)
-  for years.
+  :meth:`Process.memory_maps` could free an already-freed Python object and
+  corrupt memory when the inspected process exited mid-call (or, on macOS
+  10.13+, on an internal error). It had been broken for years and was removed.
 - :gh:`1420`, [Windows]: in case of exception :func:`disk_usage` now also shows
   the path name.
 - :gh:`1437`: :func:`pids` are returned in sorted order.
@@ -1747,8 +1755,10 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 **Bug fixes**
 
 - :gh:`1258`, [Windows], :label:`cve`, :label:`critical`:
-  :meth:`Process.username` may cause a segfault (Python interpreter crash).
-  (patch by :user:`Jean-Luc Migot <jmigot-tehtris>`)
+  :meth:`Process.username` could decref uninitialized pointers, corrupting
+  memory, when a token API call failed (e.g. ``OpenProcessToken``,
+  ``GetTokenInformation`` or ``LookupAccountSidW``). (patch by
+  :user:`Jean-Luc Migot <jmigot-tehtris>`)
 - :gh:`1274`, [Linux]: there was a small chance :meth:`Process.children` may
   swallow :exc:`AccessDenied` exceptions.
 
@@ -1896,9 +1906,10 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`1127`, [macOS], :label:`cve`, :label:`critical`: invalid reference
-  counting in :meth:`Process.open_files` may lead to segfault. (patch by
-  :user:`Jakub Bacic <jakub-bacic>`)
+- :gh:`1127`, [macOS], :label:`cve`, :label:`critical`:
+  :meth:`Process.open_files` could decref a stale Python object, corrupting
+  memory, when the inspected process exited or hit an error mid-iteration.
+  (patch by :user:`Jakub Bacic <jakub-bacic>`)
 - :gh:`1133`, [Windows], :label:`build-fail`: can't compile on newer versions
   of Visual Studio 2017 15.4. (patch by :user:`Max Bélanger <maxbelanger>`)
 - :gh:`1138`, [Linux], :label:`build-fail`: can't compile on CentOS 5.0 and
@@ -2096,9 +2107,11 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`985`, [Windows], :label:`cve`, :label:`critical`: Fix a crash in
-  :meth:`Process.open_files` when the worker thread for ``NtQueryObject`` times
-  out.
+- :gh:`985`, [Windows], :label:`cve`, :label:`critical`:
+  :meth:`Process.open_files` could crash when the worker thread querying a
+  handle name timed out: the thread was killed and a fiber it owned was then
+  deleted, a double-delete. An inspected process holding a handle whose name
+  query blocks could trigger the timeout.
 - :gh:`872`, [Linux], :label:`build-fail`: can now compile on Linux by using
   MUSL C library.
 - :gh:`986`, [Linux]: :meth:`Process.cwd` may raise :exc:`NoSuchProcess`
@@ -2245,8 +2258,8 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 - :gh:`514`, [macOS], :label:`critical`: :meth:`Process.memory_maps` can
   segfault.
 - :gh:`926`, [macOS], :label:`cve`, :label:`critical`: :meth:`Process.environ`
-  can crash the interpreter on Python 3 if the process environment contains an
-  invalid unicode string.
+  freed the same buffer twice (Python 3 only) when the inspected process had an
+  environment variable that was not valid UTF-8, which the process controls.
 - :gh:`783`, [macOS]: :meth:`Process.status` may erroneously return
   :data:`STATUS_RUNNING` for zombie processes.
 - :gh:`798`, [Windows]: :meth:`Process.open_files` returns and empty list on
