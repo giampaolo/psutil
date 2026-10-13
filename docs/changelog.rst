@@ -786,8 +786,9 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`2496`, [Linux], :label:`critical`: Avoid segfault (a cPython bug) on
-  :meth:`Process.memory_maps` for processes that use hundreds of GBs of memory.
+- :gh:`2496`, [Linux], :label:`cve`, :label:`critical`: Avoid segfault (a
+  cPython bug) on :meth:`Process.memory_maps` for processes that use hundreds
+  of GBs of memory.
 - :gh:`2502`, [macOS]: :func:`virtual_memory` now uses ``host_statistics64``
   (same as ``vm_stat``), more accurate.
 
@@ -1552,9 +1553,9 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 - :gh:`1448`, [Windows], :label:`critical`: crash on import due to
   ``rtlIpv6AddressToStringA`` not available on Wine.
-- :gh:`1451`, [Windows], :label:`critical`: :meth:`Process.memory_full_info`
-  segfaults. ``NtQueryVirtualMemory`` is now used instead of
-  ``QueryWorkingSet`` to calculate :term:`USS` memory.
+- :gh:`1451`, [Windows], :label:`cve`, :label:`critical`:
+  :meth:`Process.memory_full_info` segfaults. ``NtQueryVirtualMemory`` is now
+  used instead of ``QueryWorkingSet`` to calculate :term:`USS` memory.
 - :gh:`1329`, [AIX], :label:`build-fail`: psutil doesn't compile on AIX 6.1.
   (patch by :user:`Arnon Yaari <wiggin15>`)
 
@@ -1567,7 +1568,7 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **API changes**
 
-- :gh:`1291`, [macOS], :label:`critical`, :label:`breaking`:
+- :gh:`1291`, [macOS], :label:`cve`, :label:`critical`, :label:`breaking`:
   :meth:`Process.memory_maps` was removed because inherently broken (segfault)
   for years.
 - :gh:`1420`, [Windows]: in case of exception :func:`disk_usage` now also shows
@@ -1745,9 +1746,9 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`1258`, [Windows], :label:`critical`: :meth:`Process.username` may cause
-  a segfault (Python interpreter crash). (patch by
-  :user:`Jean-Luc Migot <jmigot-tehtris>`)
+- :gh:`1258`, [Windows], :label:`cve`, :label:`critical`:
+  :meth:`Process.username` may cause a segfault (Python interpreter crash).
+  (patch by :user:`Jean-Luc Migot <jmigot-tehtris>`)
 - :gh:`1274`, [Linux]: there was a small chance :meth:`Process.children` may
   swallow :exc:`AccessDenied` exceptions.
 
@@ -1895,8 +1896,8 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`1127`, [macOS], :label:`critical`: invalid reference counting in
-  :meth:`Process.open_files` may lead to segfault. (patch by
+- :gh:`1127`, [macOS], :label:`cve`, :label:`critical`: invalid reference
+  counting in :meth:`Process.open_files` may lead to segfault. (patch by
   :user:`Jakub Bacic <jakub-bacic>`)
 - :gh:`1133`, [Windows], :label:`build-fail`: can't compile on newer versions
   of Visual Studio 2017 15.4. (patch by :user:`Max Bélanger <maxbelanger>`)
@@ -2095,7 +2096,7 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 **Bug fixes**
 
-- :gh:`985`, [Windows], :label:`critical`: Fix a crash in
+- :gh:`985`, [Windows], :label:`cve`, :label:`critical`: Fix a crash in
   :meth:`Process.open_files` when the worker thread for ``NtQueryObject`` times
   out.
 - :gh:`872`, [Linux], :label:`build-fail`: can now compile on Linux by using
@@ -2243,9 +2244,9 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 
 - :gh:`514`, [macOS], :label:`critical`: :meth:`Process.memory_maps` can
   segfault.
-- :gh:`926`, [macOS], :label:`critical`: :meth:`Process.environ` can crash the
-  interpreter on Python 3 if the process environment contains an invalid
-  unicode string.
+- :gh:`926`, [macOS], :label:`cve`, :label:`critical`: :meth:`Process.environ`
+  can crash the interpreter on Python 3 if the process environment contains an
+  invalid unicode string.
 - :gh:`783`, [macOS]: :meth:`Process.status` may erroneously return
   :data:`STATUS_RUNNING` for zombie processes.
 - :gh:`798`, [Windows]: :meth:`Process.open_files` returns and empty list on
