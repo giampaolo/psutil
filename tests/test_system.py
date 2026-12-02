@@ -193,7 +193,7 @@ class TestProcessSnapshot(PsutilTestCase):
             psutil.Process().snapshot.name  # noqa: B018
 
     def test_no_attrs(self):
-        # If no attrs are specificied, snapshot should be empty
+        # If no attrs are specified, snapshot should be empty
         pid = os.getpid()
         p = next(
             x for x in psutil.process_iter(attrs=["name"]) if x.pid == pid
