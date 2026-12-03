@@ -14,7 +14,9 @@ UNAME_S=$(uname -s)
 
 case "$UNAME_S" in
     Linux)
-        if command -v apt-get > /dev/null 2>&1; then
+        if command -v zypper > /dev/null 2>&1; then
+            HAS_ZYPPER=true # opensuse / sles
+        elif command -v apt-get > /dev/null 2>&1; then
             HAS_APT=true # debian / ubuntu
         elif command -v dnf > /dev/null 2>&1; then
             RPM_MGR=dnf # fedora, redhat 8+
@@ -47,8 +49,11 @@ fi
 
 # Deps needed to compile psutil.
 install_build_deps() {
+    # SLES / openSUSE
+    if [ "$HAS_ZYPPER" ]; then
+        $SUDO zypper --non-interactive install gcc python3-devel
     # Debian / Ubuntu
-    if [ "$HAS_APT" ]; then
+    elif [ "$HAS_APT" ]; then
         $SUDO apt-get install -y python3-dev gcc
     # Redhat / Fedora
     elif [ "$RPM_MGR" ]; then
@@ -87,8 +92,11 @@ install_build_deps() {
 
 # CLI tools needed by unit tests.
 install_test_deps() {
+    # SLES / openSUSE
+    if [ "$HAS_ZYPPER" ]; then
+        $SUDO zypper --non-interactive install net-tools-deprecated coreutils util-linux util-linux-systemd sudo procps
     # Debian / Ubuntu
-    if [ "$HAS_APT" ]; then
+    elif [ "$HAS_APT" ]; then
         $SUDO apt-get install -y net-tools coreutils util-linux sudo procps
     # Redhat / Fedora
     elif [ "$RPM_MGR" ]; then
