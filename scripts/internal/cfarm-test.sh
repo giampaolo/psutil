@@ -149,6 +149,11 @@ fi
 
 . .venv/bin/activate
 
+# the Makefile needs GNU make
+if command -v gmake > /dev/null 2>&1; then
+    make() { gmake "$@"; }
+fi
+
 uname -srm
 python -VV
 python -c 'import os, platform, struct, sys; print("libc=%s%s | %s-endian | %d bit | page=%dK" % (platform.libc_ver()[0] or "?", platform.libc_ver()[1], sys.byteorder, struct.calcsize("P") * 8, os.sysconf("SC_PAGE_SIZE") // 1024))'

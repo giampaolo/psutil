@@ -15,6 +15,7 @@ syntax: glob
 .cache/
 .idea/
 .tox/
+.venv/
 build/
 docs/_build/
 dist/

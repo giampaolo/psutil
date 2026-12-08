@@ -31,7 +31,8 @@ Build, setup and test
      make test
 
 - ``make`` (via the :src:`Makefile`) is used for building, testing and general
-  development tasks, including on Windows (see below):
+  development tasks, including on Windows (see below). It requires GNU make,
+  which on BSD is ``gmake``:
 
   .. code-block:: bash
 
@@ -57,14 +58,19 @@ Build, setup and test
 - Don't use ``sudo``, except for the ``install-sysdeps-*`` targets, which
   invoke it themselves when needed.
 
-- To target a specific Python version, pass ``PYTHON`` to every step, so that
-  the extension is built by the same interpreter that runs the tests:
+- Python deps are installed into a virtualenv (``.venv`` in the root
+  directory), which ``make install-pydeps-dev`` creates on first run. ``make``
+  puts it first in ``PATH``, so there's no need to activate it.
+
+- To target a specific Python version pass ``PYTHON`` when the virtualenv is
+  created. In order to switch to another version remove ``.venv`` first:
 
   .. code-block:: bash
 
+     rm -rf .venv
      make install-pydeps-dev PYTHON=python3.13
-     make build PYTHON=python3.13
-     make test PYTHON=python3.13
+     make build
+     make test
 
 Windows
 -------

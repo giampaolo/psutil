@@ -2,13 +2,11 @@
 #
 # - To use this on Windows install Git For Windows first, then launch a Git
 #   Bash Shell.
-# - To use a specific Python version run: `make install PYTHON=python3.13`.
+# - Python deps go in .venv. To use a specific Python version create it
+#   with: `make install-pydeps-dev PYTHON=python3.13`.
 # - To append an argument to a command use ARGS, e.g: `make test ARGS="-k
 #   some_test`.
-# - Needs GNU make >= 4.0, and must also parse with BSD make, which runs
-#   `make ci-test` on the *BSD CI. BSD make dies on a `:` inside `$(...)`,
-#   so keep those out of file scope. Other GNU-only bits are fine as long
-#   as they stay in targets the BSDs don't run.
+# - Needs GNU make >= 4.0 (`gmake` on BSD).
 
 # Configurable
 PYTHON = python3
@@ -21,9 +19,15 @@ DPRINT = ~/.dprint/bin/dprint
 DPRINT_FILES = '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.js' '*.css' '*.sh' '.clang-format'
 INSTALL_PYDEPS = PYTHON=$(PYTHON) ./scripts/internal/install-pydeps.sh
 
+# put .venv first in PATH
+ifeq ($(OS),Windows_NT)
+export PATH := $(CURDIR)/.venv/Scripts;$(PATH)
+else
+export PATH := $(CURDIR)/.venv/bin:$(PATH)
+endif
+
 # `make` called with no args is like `make help`
 .DEFAULT_GOAL := help
-.MAIN: help  # BSD make support
 .PHONY: build test
 
 # install git hook (skipped in worktrees, where .git is a file)
@@ -90,17 +94,19 @@ install-sysdeps-test:  ## Install CLI tools needed to run unit tests.
 install-pydeps-build:  ## Install python deps necessary to compile psutil.
 	$(INSTALL_PYDEPS) --group build
 
+# The groups which need psutil also install it (editable). Else psleak
+# pulls it from PyPI.
 install-pydeps-test:  ## Install python deps necessary to run unit tests.
-	$(INSTALL_PYDEPS) --group test
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group test --editable .
 
 install-pydeps-lint:  ## Install python deps necessary to run linters.
 	$(INSTALL_PYDEPS) --group lint
 
 install-pydeps-docs:  ## Install python deps necessary to build the doc.
-	$(INSTALL_PYDEPS) --group docs
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group docs --editable .
 
 install-pydeps-dev:  ## Install python deps meant for local development.
-	$(INSTALL_PYDEPS) --group dev
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group dev --editable .
 
 # ===================================================================
 # Tests
@@ -294,9 +300,6 @@ ci-lint:  ## Run all linters on GitHub CI.
 
 ci-install:  ## Install deps and build on GitHub CI.
 	$(MAKE) install-sysdeps
-	# Editable install: it builds in-place, and having psutil already
-	# installed stops pip from pulling it from PyPI for psleak.
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --editable .
 	$(MAKE) install-pydeps-test
 	$(MAKE) print-sysinfo
 	# Warm pywin32's gen_py cache: concurrent first imports of wmi in

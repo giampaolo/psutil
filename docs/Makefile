@@ -1,6 +1,7 @@
 # Makefile for Sphinx documentation
 
 PYTHON = python3
+export PATH := $(CURDIR)/../.venv/bin:$(PATH)
 PYTHONWARNINGS = always,ignore:::sphinx_sitemap,ignore:::matplotlib.projections,ignore:::notfound.extension
 SPHINXBUILD = PYTHONWARNINGS="$(PYTHONWARNINGS)" $(PYTHON) -m sphinx
 SPHINXAUTOBUILD = PYTHONWARNINGS="$(PYTHONWARNINGS)" sphinx-autobuild

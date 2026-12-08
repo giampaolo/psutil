@@ -51,12 +51,14 @@ jobs:
         with:
           python-version: 3.x
 
+      - name: Put .venv in PATH
+        run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
         run: |
           make install-pydeps-docs
           make install-pydeps-lint
           make install-pydeps-test
-          pip install .                   # codeautolink imports psutil
 
       - name: Lint rst
         run: make lint-rst
@@ -105,6 +107,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: 3.x
+      - name: Put .venv in PATH
+        run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
         run: |
           make install-pydeps-test
