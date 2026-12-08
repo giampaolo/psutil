@@ -11,8 +11,6 @@ if [ -z "$PYTHON" ]; then
     PYTHON=python3
 fi
 
-# Absolute path, else uv picks one of its own managed Pythons.
-PYTHON=$(command -v "$PYTHON")
 VENV=$(cd "$(dirname "$0")/../.." && pwd)/.venv
 UV=uv
 
@@ -35,7 +33,8 @@ uv_install() {
     install_uv
 
     if [ ! -d "$VENV" ]; then
-        "$UV" venv --seed --python "$PYTHON" "$VENV"
+        # Else uv may pick one of its own managed Pythons.
+        "$UV" venv --seed --python "$PYTHON" --python-preference only-system "$VENV"
     fi
     echo "installing $* via uv"
     "$UV" pip install --python "$VENV" --upgrade "$@"

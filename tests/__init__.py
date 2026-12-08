@@ -267,8 +267,6 @@ def _get_py_exe():
         # base python executable to know about the environment.
         env["__PYVENV_LAUNCHER__"] = sys.executable
         return base, env
-    elif GITHUB_ACTIONS:
-        return sys.executable, env
     elif MACOS:
         # Framework interpreters are reached through a chain of symlinks
         # and rewrite argv[0] to the real binary inside the bundle, so
