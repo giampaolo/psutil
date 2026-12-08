@@ -162,7 +162,6 @@ include scripts/internal/print/dist.py
 include scripts/internal/print/downloads.py
 include scripts/internal/print/hashes.py
 include scripts/internal/print/sysinfo.py
-include scripts/internal/purge_installation.py
 include scripts/iotop.py
 include scripts/killall.py
 include scripts/meminfo.py

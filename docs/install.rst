@@ -152,8 +152,7 @@ To build and install psutil from a Git checkout:
     git clone https://github.com/giampaolo/psutil.git
     cd psutil
     make install-sysdeps
-    make build
-    make install
+    pip install .
 
 .. note::
 

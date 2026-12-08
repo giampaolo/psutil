@@ -43,7 +43,6 @@ Build, setup and test
      make coverage
      make lint-all
      make fix-all
-     make uninstall
      make help
 
 - To run a specific test:
@@ -58,9 +57,9 @@ Build, setup and test
 - Don't use ``sudo``, except for the ``install-sysdeps-*`` targets, which
   invoke it themselves when needed.
 
-- Python deps are installed into a virtualenv (``.venv`` in the root
-  directory), which ``make install-pydeps-dev`` creates on first run. ``make``
-  puts it first in ``PATH``, so there's no need to activate it.
+- ``make`` targets run Python from a virtualenv (``.venv`` in the root
+  directory), which ``make build`` and ``make install-pydeps-*`` create on
+  first run. There's no need to activate it.
 
 - To target a specific Python version pass ``PYTHON`` when the virtualenv is
   created. In order to switch to another version remove ``.venv`` first:
