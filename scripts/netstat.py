@@ -56,7 +56,7 @@ def main():
             raddr = f"{c.raddr[0]}:{c.raddr[1]}"
         name = proc_names.get(c.pid, '?') or ''
         line = templ.format(
-            proto_map[(c.family, c.type)],
+            proto_map[c.family, c.type],
             laddr,
             raddr or AD,
             c.status,

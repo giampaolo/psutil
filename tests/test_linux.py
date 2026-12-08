@@ -1276,9 +1276,8 @@ class TestNetConnections(LinuxTestCase):
     def test_emulate_ipv6_unsupported(self, supports_ipv6, inet_ntop):
         # see: https://github.com/giampaolo/psutil/issues/623
         header = "  sl  local_address remote_address st\n"
-        content = (
-            header
-            + "   0: 00000000000000000000000001000000:0016"
+        content = header + (
+            "   0: 00000000000000000000000001000000:0016"
             " 00000000000000000000000000000000:0000 0A 00000000:00000000"
             " 00:00000000 00000000     0        0 12345 1\n"
         )

@@ -65,10 +65,7 @@ class TestAIXMemory(AIXTestCase):
         # TODO maybe try to use "swap -l" to check "used" too, but its units
         # are not guaranteed to be "MB" so parsing may not be consistent
         matchobj = re.search(
-            r"(?P<space>\S+)\s+"
-            r"(?P<vol>\S+)\s+"
-            r"(?P<vg>\S+)\s+"
-            r"(?P<size>\d+)MB",
+            r"(?P<space>\S+)\s+(?P<vol>\S+)\s+(?P<vg>\S+)\s+(?P<size>\d+)MB",
             out,
         )
 
