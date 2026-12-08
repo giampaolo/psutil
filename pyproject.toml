@@ -23,6 +23,7 @@ test = [
 ]
 lint = [
     "black",
+    "clang-format==23.1.5 ; platform_system in 'Linux Darwin Windows'",  # no wheels elsewhere
     "rstwrap",
     "ruff",
     "sphinx-lint",

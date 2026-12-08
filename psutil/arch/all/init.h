@@ -158,8 +158,9 @@ PyObject *psutil_runtime_error(const char *msg, ...);
 
 int str_append(char *dst, size_t dst_size, const char *src);
 int str_copy(char *dst, size_t dst_size, const char *src);
-int str_format(char *buf, size_t size, const char *fmt, ...)
-    PSUTIL_PRINTF(3, 4);
+int str_format(char *buf, size_t size, const char *fmt, ...) PSUTIL_PRINTF(
+    3, 4
+);
 
 // The (af_filter, type_filter) args that the Python layer passes to
 // net_connections().

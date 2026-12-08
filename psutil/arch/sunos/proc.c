@@ -556,9 +556,11 @@ psutil_proc_memory_maps(PyObject *self, PyObject *args) {
                 {
                     name = "[stack]";
                 }
-                else if ((p->pr_mflags & MA_ANON)
-                         && (pr_addr_sz > status.pr_brkbase)
-                         && (p->pr_vaddr < brk_base_sz))
+                else if (
+                    (p->pr_mflags & MA_ANON)
+                    && (pr_addr_sz > status.pr_brkbase)
+                    && (p->pr_vaddr < brk_base_sz)
+                )
                 {
                     name = "[heap]";
                 }

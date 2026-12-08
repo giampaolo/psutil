@@ -65,7 +65,7 @@ psutil_proc_oneshot_kinfo(PyObject *self, PyObject *args) {
     if (psutil_kinfo_proc(pid, &kp) == -1)
         goto error;
 
-        // Process name
+    // Process name
 #ifdef PSUTIL_FREEBSD
     str_format(name_buf, sizeof(name_buf), "%s", kp.ki_comm);
 #elif defined(PSUTIL_OPENBSD) || defined(PSUTIL_NETBSD)

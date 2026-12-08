@@ -46,7 +46,8 @@ phandle_is_running(HANDLE hProcess, DWORD pid) {
         if (GetLastError() == ERROR_ACCESS_DENIED) {
             // Can't query the handle, but it's open, so the process
             // exists.
-            psutil_debug("GetExitCodeProcess -> ERROR_ACCESS_DENIED (ignored)"
+            psutil_debug(
+                "GetExitCodeProcess -> ERROR_ACCESS_DENIED (ignored)"
             );
             SetLastError(0);
             return 1;

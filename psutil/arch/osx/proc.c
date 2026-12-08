@@ -481,17 +481,19 @@ psutil_proc_memory_footprint(PyObject *self, PyObject *args) {
                         // only have one reference.
                         private_pages += ri.pri_shared_pages_resident;
                     }
-                    else if (oinfo_add(
-                                 &oinfo,
-                                 &oinfo_cap,
-                                 &oinfo_len,
-                                 ri.pri_obj_id,
-                                 0,
-                                 ri.pri_ref_count,
-                                 ri.pri_shared_pages_resident,
-                                 stack_oinfo
-                             )
-                             != 0)
+                    else if (
+                        oinfo_add(
+                            &oinfo,
+                            &oinfo_cap,
+                            &oinfo_len,
+                            ri.pri_obj_id,
+                            0,
+                            ri.pri_ref_count,
+                            ri.pri_shared_pages_resident,
+                            stack_oinfo
+                        )
+                        != 0
+                    )
                     {
                         no_mem = 1;
                     }

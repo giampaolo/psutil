@@ -54,12 +54,11 @@ int psutil_set_se_debug();
 #define PSUTIL_FIRST_PROCESS(Processes) \
     ((PSYSTEM_PROCESS_INFORMATION)(Processes))
 
-#define PSUTIL_NEXT_PROCESS(Process)                                              \
-    (((PSYSTEM_PROCESS_INFORMATION)(Process))->NextEntryOffset                    \
-         ? (PSYSTEM_PROCESS_INFORMATION)((PCHAR)(Process)                         \
-                                         + ((PSYSTEM_PROCESS_INFORMATION)(Process \
-                                            ))                                    \
-                                               ->NextEntryOffset)                 \
+#define PSUTIL_NEXT_PROCESS(Process)                                                \
+    (((PSYSTEM_PROCESS_INFORMATION)(Process))->NextEntryOffset                      \
+         ? (PSYSTEM_PROCESS_INFORMATION)((PCHAR)(Process)                           \
+                                         + ((PSYSTEM_PROCESS_INFORMATION)(Process)) \
+                                               ->NextEntryOffset)                   \
          : NULL)
 
 int psutil_proc_table(PVOID *retBuffer);
