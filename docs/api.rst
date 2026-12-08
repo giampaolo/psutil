@@ -1155,6 +1155,14 @@ Exceptions
     To fetch multiple attributes efficiently, use the :meth:`oneshot` context
     manager or the :meth:`as_dict` utility method.
 
+  .. note::
+
+    (Linux) the kernel keeps some attributes per thread. :meth:`nice`,
+    :meth:`ionice`, :meth:`cpu_affinity`, :meth:`status`, :meth:`cpu_num` and
+    :meth:`ctx_switches` refer to the main thread only, and the setters change
+    the main thread only. Counters such as :meth:`cpu_times`,
+    :meth:`page_faults` and :meth:`io_counters` cover all threads.
+
   .. attribute:: pid
 
     The process PID as a read-only property.
@@ -1541,6 +1549,11 @@ Exceptions
       (Windows, macOS) :field:`involuntary` value is always set to 0, while
       :field:`voluntary` value reflects the total number of context switches
       (voluntary + involuntary). This is a limitation of the OS.
+
+    .. note::
+      (Linux) only the main thread is counted, since the kernel exposes context
+      switches per thread. Unlike :meth:`cpu_times`, this undercounts
+      multi-threaded processes.
 
     .. versionadded:: 8.0.0
 
