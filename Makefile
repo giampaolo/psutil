@@ -27,9 +27,10 @@ else
 export PATH := $(VENV)/bin:$(PATH)
 endif
 
-# Require .venv, else we'd silently use the system python3.
-ifeq ($(shell test -d "$(VENV)" && echo 1)$(findstring n,$(firstword -$(MAKEFLAGS))),)
-ifneq ($(filter-out venv clean help install-sysdeps%,$(MAKECMDGOALS)),)
+# Require .venv, else we'd silently use the system python3. (.DEFAULT is
+# what bash completion runs.)
+ifeq ($(shell test -d "$(VENV)" && echo 1),)
+ifneq ($(filter-out .DEFAULT venv clean help install-sysdeps%,$(MAKECMDGOALS)),)
 $(error $(VENV) is missing, run `make venv` first)
 endif
 endif
