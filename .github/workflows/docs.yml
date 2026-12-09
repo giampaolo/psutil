@@ -109,7 +109,6 @@ jobs:
         run: |
           make venv
           make install-pydeps-test
-          make install-pydeps-docs
 
       - name: Wait for the live site to serve this commit
         # deploy-pages reports "live" before the CDN edge catches up,
