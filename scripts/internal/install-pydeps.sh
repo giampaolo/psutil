@@ -52,10 +52,17 @@ pip_install() {
         echo "creating $VENV"
         "$PYTHON" -m venv "$VENV"
     fi
+
+    if [ -d "$VENV/Scripts" ]; then
+        VENV_PYTHON=$VENV/Scripts/python # Windows
+    else
+        VENV_PYTHON=$VENV/bin/python
+    fi
+
     # --group needs pip >= 25.1
-    "$VENV/bin/python" "$(dirname "$0")/install_pip.py"
+    "$VENV_PYTHON" "$(dirname "$0")/install_pip.py"
     echo "installing $* via pip"
-    "$VENV/bin/python" -m pip install \
+    "$VENV_PYTHON" -m pip install \
         --upgrade \
         --upgrade-strategy eager \
         "$@"
