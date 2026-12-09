@@ -18,7 +18,7 @@ PYTHON_ENV_VARS = PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL
 SUDO = $(if $(filter $(OS),Windows_NT),,sudo -E)
 DPRINT = ~/.dprint/bin/dprint
 DPRINT_FILES = '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.js' '*.css' '*.sh' '.clang-format'
-INSTALL_PYDEPS = PYTHON=$(PYTHON) VENV=$(VENV) ./scripts/internal/install-pydeps.sh
+INSTALL_PYDEPS = PYTHON="$(PYTHON)" VENV="$(VENV)" ./scripts/internal/install-pydeps.sh
 
 # put the venv first in PATH
 ifeq ($(OS),Windows_NT)
@@ -27,9 +27,8 @@ else
 export PATH := $(VENV)/bin:$(PATH)
 endif
 
-# Require .venv, else we'd silently use the system python3. Skipped on
-# -n, which shell completion uses to list targets.
-ifeq ($(wildcard $(VENV))$(findstring n,$(firstword -$(MAKEFLAGS))),)
+# Require .venv, else we'd silently use the system python3.
+ifeq ($(shell test -d "$(VENV)" && echo 1)$(findstring n,$(firstword -$(MAKEFLAGS))),)
 ifneq ($(filter-out venv clean help install-sysdeps%,$(MAKECMDGOALS)),)
 $(error $(VENV) is missing, run `make venv` first)
 endif
