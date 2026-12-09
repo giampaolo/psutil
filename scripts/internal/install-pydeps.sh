@@ -12,7 +12,10 @@ if [ -z "$PYTHON" ]; then
     PYTHON=python3
 fi
 
-VENV=$(cd "$(dirname "$0")/../.." && pwd)/.venv
+if [ -z "$VENV" ]; then
+    VENV=.venv
+fi
+
 UV=uv
 
 # --- uv

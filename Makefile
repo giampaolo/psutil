@@ -9,6 +9,7 @@
 # - Needs GNU make >= 4.0 (`gmake` on BSD).
 
 # Configurable
+VENV ?= $(CURDIR)/.venv
 PYTHON = $(if $(filter $(OS),Windows_NT),python,python3)
 ARGS =
 STAGED =
@@ -17,21 +18,20 @@ PYTHON_ENV_VARS = PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL
 SUDO = $(if $(filter $(OS),Windows_NT),,sudo -E)
 DPRINT = ~/.dprint/bin/dprint
 DPRINT_FILES = '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.js' '*.css' '*.sh' '.clang-format'
-INSTALL_PYDEPS = PYTHON=$(PYTHON) ./scripts/internal/install-pydeps.sh
+INSTALL_PYDEPS = PYTHON=$(PYTHON) VENV=$(VENV) ./scripts/internal/install-pydeps.sh
 
-# put .venv first in PATH
-export VIRTUAL_ENV := $(CURDIR)/.venv
+# put the venv first in PATH
 ifeq ($(OS),Windows_NT)
-export PATH := $(VIRTUAL_ENV)/Scripts;$(PATH)
+export PATH := $(VENV)/Scripts;$(PATH)
 else
-export PATH := $(VIRTUAL_ENV)/bin:$(PATH)
+export PATH := $(VENV)/bin:$(PATH)
 endif
 
 # Require .venv, else we'd silently use the system python3. Skipped on
 # -n, which shell completion uses to list targets.
-ifeq ($(wildcard .venv)$(findstring n,$(firstword -$(MAKEFLAGS))),)
+ifeq ($(wildcard $(VENV))$(findstring n,$(firstword -$(MAKEFLAGS))),)
 ifneq ($(filter-out venv clean help install-sysdeps%,$(MAKECMDGOALS)),)
-$(error .venv is missing, run `make venv` first)
+$(error $(VENV) is missing, run `make venv` first)
 endif
 endif
 
