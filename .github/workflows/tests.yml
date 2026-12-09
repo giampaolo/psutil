@@ -52,18 +52,16 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
 
-      # setup-python always provides "python"; "python3" is missing on
-      # Windows, and the Makefile defaults to it.
       - name: Run tests
         shell: bash
         run: |
-          make PYTHON=python venv
-          make PYTHON=python ci-test
+          make venv
+          make ci-test
 
       - name: Run memleak tests
         if: matrix.memleaks
         shell: bash
-        run: make PYTHON=python test-memleaks-parallel
+        run: make test-memleaks-parallel
 
   # Run linters + bots tests
   linters:
