@@ -60,7 +60,7 @@ pip_install() {
     fi
 
     # --group needs pip >= 25.1
-    "$VENV_PYTHON" "$(dirname "$0")/install_pip.py"
+    "$VENV_PYTHON" -m pip install --upgrade pip
     echo "installing $* via pip"
     "$VENV_PYTHON" -m pip install \
         --upgrade \
