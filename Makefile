@@ -47,7 +47,7 @@ _ := $(shell test -d .git && mkdir -p .git/hooks/ && ln -sf ../../scripts/intern
 # ===================================================================
 
 clean:  ## Remove all build files.
-	@find . -name .git -prune -o \( \
+	@find . \( -name .git -o -name .venv \) -prune -o \( \
 		-type d -name __pycache__ \
 		-o -type f -name '*.bak' \
 		-o -type f -name '*.orig' \
