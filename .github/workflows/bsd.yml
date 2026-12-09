@@ -47,6 +47,7 @@ jobs:
           usesh: true
           run: |
             ./scripts/internal/install-sysdeps.sh
+            gmake venv
             gmake ci-install
             pw useradd -n tester -m
             chown -R tester .
@@ -66,6 +67,7 @@ jobs:
           usesh: true
           run: |
             ./scripts/internal/install-sysdeps.sh
+            gmake venv
             gmake ci-install
             useradd -m tester
             chown -R tester .
@@ -85,6 +87,7 @@ jobs:
           usesh: true
           run: |
             ./scripts/internal/install-sysdeps.sh
+            gmake venv
             gmake ci-install
             useradd -m tester
             chown -R tester .

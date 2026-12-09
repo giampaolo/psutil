@@ -56,7 +56,9 @@ jobs:
       # Windows, and the Makefile defaults to it.
       - name: Run tests
         shell: bash
-        run: make PYTHON=python ci-test
+        run: |
+          make PYTHON=python venv
+          make PYTHON=python ci-test
 
       - name: Run memleak tests
         if: matrix.memleaks
@@ -83,6 +85,7 @@ jobs:
           key: dprint-${{ hashFiles('.dprint.jsonc') }}
       - name: "Run linters"
         run: |
+          make venv
           make ci-lint
       - name: "Run bot tests"
         run: |

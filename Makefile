@@ -2,9 +2,8 @@
 #
 # - To use this on Windows install Git For Windows first, then launch a Git
 #   Bash Shell.
-# - Everything runs from .venv, which `make venv` creates. It's also a
-#   dependency of `build` and `install-pydeps-*`. To use a specific Python
-#   version create it with: `make venv PYTHON=python3.13`.
+# - Everything runs from .venv, so run `make venv` first. To use a
+#   specific Python version: `make venv PYTHON=python3.13`.
 # - To append an argument to a command use ARGS, e.g: `make test ARGS="-k
 #   some_test`.
 # - Needs GNU make >= 4.0 (`gmake` on BSD).
@@ -28,12 +27,12 @@ else
 export PATH := $(VIRTUAL_ENV)/bin:$(PATH)
 endif
 
-# Refuse to run Python targets without .venv, else they'd silently use
-# the system python3. These goals create it, or don't need it.
-_NO_VENV_GOALS = venv build clean help install-sysdeps install-sysdeps-test install-pydeps-% ci-install ci-test ci-lint ci-check-dist
+# Everything but these needs .venv, else it'd silently use the system
+# python3. install-sysdeps may install python3 itself (BSD).
+_NO_VENV_GOALS = venv clean help install-sysdeps install-sysdeps-test
 ifeq ($(wildcard .venv),)
 ifneq ($(filter-out $(_NO_VENV_GOALS),$(or $(MAKECMDGOALS),help)),)
-$(error .venv is missing, run `make venv` or `make install-pydeps-dev` first)
+$(error .venv is missing, run `make venv` first)
 endif
 endif
 
@@ -82,7 +81,7 @@ clean:  ## Remove all build files.
 
 venv: .venv  ## Create .venv if missing.
 
-build: venv  ## Compile (in parallel) without installing.
+build:  ## Compile (in parallel) without installing.
 	@# "build_ext -i" copies compiled *.so files in ./psutil directory in order
 	@# to allow "import psutil" when using the interactive interpreter from
 	@# within  this directory.
@@ -97,21 +96,21 @@ install-sysdeps-test:  ## Install CLI tools needed to run unit tests.
 
 # ---
 
-install-pydeps-build: venv  ## Install python deps necessary to compile psutil.
+install-pydeps-build:  ## Install python deps necessary to compile psutil.
 	$(INSTALL_PYDEPS) --group build
 
 # The groups which need psutil also install it (editable). Else psleak
 # pulls it from PyPI.
-install-pydeps-test: venv  ## Install python deps necessary to run unit tests.
+install-pydeps-test:  ## Install python deps necessary to run unit tests.
 	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group test --editable .
 
-install-pydeps-lint: venv  ## Install python deps necessary to run linters.
+install-pydeps-lint:  ## Install python deps necessary to run linters.
 	$(INSTALL_PYDEPS) --group lint
 
-install-pydeps-docs: venv  ## Install python deps necessary to build the doc.
+install-pydeps-docs:  ## Install python deps necessary to build the doc.
 	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group docs --editable .
 
-install-pydeps-dev: venv  ## Install python deps meant for local development.
+install-pydeps-dev:  ## Install python deps meant for local development.
 	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group dev --editable .
 
 # ===================================================================
@@ -317,7 +316,7 @@ ci-test:  ## Run tests on GitHub CI.
 	$(MAKE) ci-install
 	$(MAKE) test-parallel
 
-ci-check-dist: venv  ## Run all sanity checks re. to the package distribution.
+ci-check-dist:  ## Run all sanity checks re. to the package distribution.
 	$(INSTALL_PYDEPS) setuptools virtualenv twine check-manifest validate-pyproject[all] abi3audit
 	$(MAKE) create-sdist
 	mv wheelhouse/* dist/

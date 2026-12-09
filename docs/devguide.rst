@@ -26,6 +26,7 @@ Build, setup and test
 
   .. code-block:: bash
 
+     make venv                  # create the virtualenv in .venv
      make install-pydeps-dev    # python development deps (linters, etc)
      make build                 # compile the C extension in place
      make test
@@ -58,8 +59,7 @@ Build, setup and test
   invoke it themselves when needed.
 
 - ``make`` targets run Python from a virtualenv (``.venv`` in the root
-  directory), which ``make build`` and ``make install-pydeps-*`` create on
-  first run. There's no need to activate it.
+  directory), which ``make venv`` creates. There's no need to activate it.
 
 - To target a specific Python version pass ``PYTHON`` when the virtualenv is
   created. In order to switch to another version remove ``.venv`` first:
@@ -67,7 +67,8 @@ Build, setup and test
   .. code-block:: bash
 
      rm -rf .venv
-     make install-pydeps-dev PYTHON=python3.13
+     make venv PYTHON=python3.13
+     make install-pydeps-dev
      make build
      make test
 
@@ -80,6 +81,7 @@ Windows
 
   .. code-block:: bash
 
+     make venv
      make install-pydeps-dev
      make build
      make test-parallel
@@ -205,6 +207,7 @@ Documentation
 
   .. code-block:: bash
 
+     make venv
      make install-pydeps-docs
      cd docs/
      make html

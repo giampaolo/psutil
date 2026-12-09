@@ -3,6 +3,7 @@
 Install deps (e.g. pytest):
 
 ```bash
+make venv
 make install-pydeps-test
 ```
 
