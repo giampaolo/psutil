@@ -93,11 +93,9 @@ install-sysdeps-test:  ## Install CLI tools needed to run unit tests.
 
 # ---
 
-install-pydeps-build:  ## Install python deps necessary to compile psutil.
-	$(INSTALL_PYDEPS) --group build
+install-pydeps:  ## Install all python deps (for local development).
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group dev --group docs --editable .
 
-# The groups which need psutil also install it (editable). Else psleak
-# pulls it from PyPI.
 install-pydeps-test:  ## Install python deps necessary to run unit tests.
 	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group test --editable .
 
@@ -106,9 +104,6 @@ install-pydeps-lint:  ## Install python deps necessary to run linters.
 
 install-pydeps-docs:  ## Install python deps necessary to build the doc.
 	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group docs --editable .
-
-install-pydeps-dev:  ## Install python deps meant for local development.
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group dev --editable .
 
 # ===================================================================
 # Tests
@@ -375,7 +370,7 @@ pre-release:  ## Check if we're ready to produce a new release.
 	$(MAKE) clean
 	$(MAKE) create-dist
 	$(MAKE) check-dist
-	$(MAKE) install-pydeps-dev
+	$(MAKE) install-pydeps
 	@$(PYTHON) -c \
 		"import requests, sys; \
 		from packaging.version import parse; \

@@ -27,7 +27,7 @@ Build, setup and test
   .. code-block:: bash
 
      make venv                  # create the virtualenv in .venv
-     make install-pydeps-dev    # python development deps (linters, etc)
+     make install-pydeps        # all python deps (linters, tests, docs)
      make build                 # compile the C extension in place
      make test
 
@@ -68,7 +68,7 @@ Build, setup and test
 
      rm -rf .venv
      make venv PYTHON=python3.13
-     make install-pydeps-dev
+     make install-pydeps
      make build
      make test
 
@@ -82,7 +82,7 @@ Windows
   .. code-block:: bash
 
      make venv
-     make install-pydeps-dev
+     make install-pydeps
      make build
      make test-parallel
 
@@ -208,7 +208,7 @@ Documentation
   .. code-block:: bash
 
      make venv
-     make install-pydeps-docs
+     make install-pydeps
      cd docs/
      make html
 
