@@ -9,7 +9,7 @@
 # - Needs GNU make >= 4.0 (`gmake` on BSD).
 
 # Configurable
-PYTHON = python3
+PYTHON = $(if $(filter $(OS),Windows_NT),python,python3)
 ARGS =
 STAGED =
 
