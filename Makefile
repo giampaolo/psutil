@@ -27,11 +27,10 @@ else
 export PATH := $(VIRTUAL_ENV)/bin:$(PATH)
 endif
 
-# Everything but these needs .venv, else it'd silently use the system
-# python3. install-sysdeps may install python3 itself (BSD).
-_NO_VENV_GOALS = venv clean help install-sysdeps install-sysdeps-test
-ifeq ($(wildcard .venv),)
-ifneq ($(filter-out $(_NO_VENV_GOALS),$(or $(MAKECMDGOALS),help)),)
+# Require .venv, else we'd silently use the system python3. Skipped on
+# -n, which shell completion uses to list targets.
+ifeq ($(wildcard .venv)$(findstring n,$(firstword -$(MAKEFLAGS))),)
+ifneq ($(filter-out venv clean help install-sysdeps%,$(MAKECMDGOALS)),)
 $(error .venv is missing, run `make venv` first)
 endif
 endif
@@ -76,10 +75,8 @@ clean:  ## Remove all build files.
 		pytest-cache-files* \
 		wheelhouse
 
-.venv:
+venv:  ## Create .venv if missing, install build deps.
 	$(INSTALL_PYDEPS) --group build
-
-venv: .venv  ## Create .venv if missing.
 
 build:  ## Compile (in parallel) without installing.
 	@# "build_ext -i" copies compiled *.so files in ./psutil directory in order
