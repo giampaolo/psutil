@@ -3,6 +3,7 @@
 # Install Python deps into .venv, creating it with $PYTHON if missing.
 # Uses uv (installing it if missing) on Linux, macOS and Windows, and
 # pip elsewhere (BSD, AIX, SunOS), since uv ships no binary for them.
+# Also falls back to pip if uv can't be installed (e.g. Linux ppc64).
 # NOTE: this script MUST be kept compatible with the `sh` shell.
 
 set -e
@@ -27,11 +28,12 @@ install_uv() {
         curl -LsSf https://astral.sh/uv/install.sh |
             env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh
     fi
+    if [ ! -x "$UV" ]; then
+        return 1 # fail
+    fi
 }
 
 uv_install() {
-    install_uv
-
     if [ ! -d "$VENV" ]; then
         # Else uv may pick one of its own managed Pythons.
         "$UV" venv --seed --python "$PYTHON" --python-preference only-system "$VENV"
@@ -64,7 +66,12 @@ main() {
 
     case "$(uname -s)" in
         Linux | Darwin | MINGW* | MSYS* | CYGWIN*)
-            uv_install "$@"
+            if install_uv; then
+                uv_install "$@"
+            else
+                echo "$0: can't install uv, using pip" >&2
+                pip_install "$@"
+            fi
             ;;
         *)
             pip_install "$@"
