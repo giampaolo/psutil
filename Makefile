@@ -39,8 +39,11 @@ endif
 .DEFAULT_GOAL := help
 .PHONY: build test venv
 
-# install git hook (skipped in worktrees, where .git is a file)
+# install git hook (skipped in worktrees, where .git is a file, and on
+# Windows, where ln makes a copy)
+ifneq ($(OS),Windows_NT)
 _ := $(shell test -d .git && mkdir -p .git/hooks/ && ln -sf ../../scripts/internal/git_pre_commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit)
+endif
 
 # ===================================================================
 # Install
