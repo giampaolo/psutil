@@ -45,11 +45,15 @@ jobs:
         with:
           release: "14.3"
           usesh: true
-          run: |
+          run: &run_tests |
             ./scripts/internal/install-sysdeps.sh  # need gmake first
             gmake venv GROUP=test
             gmake print-sysinfo
-            pw useradd -n tester -m
+            if command -v pw > /dev/null; then
+                pw useradd -n tester -m  # FreeBSD
+            else
+                useradd -m tester
+            fi
             chown -R tester .
             su tester -c "cd $(pwd) && LOGNAME=tester gmake test-parallel"
             su tester -c "cd $(pwd) && LOGNAME=tester gmake test-memleaks-parallel"
@@ -65,14 +69,7 @@ jobs:
         uses: vmactions/openbsd-vm@v1
         with:
           usesh: true
-          run: |
-            ./scripts/internal/install-sysdeps.sh
-            gmake venv GROUP=test
-            gmake print-sysinfo
-            useradd -m tester
-            chown -R tester .
-            su tester -c "cd $(pwd) && gmake test-parallel"
-            su tester -c "cd $(pwd) && gmake test-memleaks-parallel"
+          run: *run_tests
 
   netbsd:
     # if: false
@@ -85,11 +82,4 @@ jobs:
         uses: vmactions/netbsd-vm@v1
         with:
           usesh: true
-          run: |
-            ./scripts/internal/install-sysdeps.sh
-            gmake venv GROUP=test
-            gmake print-sysinfo
-            useradd -m tester
-            chown -R tester .
-            su tester -c "cd $(pwd) && gmake test-parallel"
-            su tester -c "cd $(pwd) && gmake test-memleaks-parallel"
+          run: *run_tests
