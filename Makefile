@@ -12,8 +12,9 @@
 VENV ?= $(CURDIR)/.venv
 PYTHON = $(if $(filter $(OS),Windows_NT),python,python3)
 ARGS =
-STAGED =
 
+GROUP = dev
+STAGED =
 PYTHON_ENV_VARS = PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL_TESTING=1 PSUTIL_WERROR=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 SUDO = $(if $(filter $(OS),Windows_NT),,sudo -E)
 DPRINT = ~/.dprint/bin/dprint
@@ -78,8 +79,8 @@ clean:  ## Remove all build files.
 		pytest-cache-files* \
 		wheelhouse
 
-venv:  ## Create .venv if missing, install build deps.
-	$(INSTALL_PYDEPS) --group build
+venv:  ## Create .venv if missing, install all deps (or GROUP=build|docs|lint|test).
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group $(GROUP) --editable .
 
 build:  ## Compile (in parallel) without installing.
 	@# "build_ext -i" copies compiled *.so files in ./psutil directory in order
@@ -93,20 +94,6 @@ install-sysdeps:  ## Install system deps needed to compile psutil.
 
 install-sysdeps-test:  ## Install CLI tools needed to run unit tests.
 	./scripts/internal/install-sysdeps.sh --test-only
-
-# ---
-
-install-pydeps:  ## Install all python deps (for local development).
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group dev --group docs --editable .
-
-install-pydeps-test:  ## Install python deps necessary to run unit tests.
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group test --editable .
-
-install-pydeps-lint:  ## Install python deps necessary to run linters.
-	$(INSTALL_PYDEPS) --group lint
-
-install-pydeps-docs:  ## Install python deps necessary to build the doc.
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group docs --editable .
 
 # ===================================================================
 # Tests
@@ -292,23 +279,17 @@ fix-all:  ## Run all code fixers.
 # ===================================================================
 
 ci-lint:  ## Run all linters on GitHub CI.
-	$(MAKE) install-pydeps-lint
 	test -x $(DPRINT) || curl -fsSL https://dprint.dev/install.sh | sh
 	$(DPRINT) --version
 	clang-format --version
 	shellcheck --version
 	$(MAKE) lint-all
 
-ci-install:  ## Install deps and build on GitHub CI.
-	$(MAKE) install-sysdeps
-	$(MAKE) install-pydeps-test
+ci-test:  ## Run tests on GitHub CI.
 	$(MAKE) print-sysinfo
 	# Warm pywin32's gen_py cache: concurrent first imports of wmi in
 	# the pytest workers corrupt it (EOFError from gencache).
 	if [ "$$OS" = "Windows_NT" ]; then $(PYTHON) -c "import wmi"; fi
-
-ci-test:  ## Run tests on GitHub CI.
-	$(MAKE) ci-install
 	$(MAKE) test-parallel
 
 ci-check-dist:  ## Run all sanity checks re. to the package distribution.

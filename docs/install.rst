@@ -152,7 +152,7 @@ To build psutil from a Git checkout:
     git clone https://github.com/giampaolo/psutil.git
     cd psutil
     make install-sysdeps
-    make venv
+    make venv GROUP=build
     make build
 
 .. note::

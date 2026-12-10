@@ -4,7 +4,6 @@ Install deps (e.g. pytest):
 
 ```bash
 make venv
-make install-pydeps
 ```
 
 Some tests shell out to CLI tools (`ps`, `ifconfig`, ...). On UNIX install them

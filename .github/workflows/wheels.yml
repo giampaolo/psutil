@@ -130,7 +130,7 @@ jobs:
           path: wheelhouse
           merge-multiple: true
       - run: |
-          make venv
+          make venv GROUP=build
           make ci-check-dist
       - uses: actions/upload-artifact@v7
         with:

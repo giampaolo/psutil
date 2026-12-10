@@ -142,15 +142,12 @@ if command -v gmake > /dev/null 2>&1; then
 fi
 
 echo ">>> make venv"
-make venv PYTHON="$PYTHON"
+make venv GROUP=test PYTHON="$PYTHON"
 . .venv/bin/activate
 
 uname -srm
 python -VV
 python -c 'import os, platform, struct, sys; print("libc=%s%s | %s-endian | %d bit | page=%dK" % (platform.libc_ver()[0] or "?", platform.libc_ver()[1], sys.byteorder, struct.calcsize("P") * 8, os.sysconf("SC_PAGE_SIZE") // 1024))'
-
-echo ">>> make install-pydeps-test"
-make install-pydeps-test
 
 echo ">>> make build"
 make build

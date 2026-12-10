@@ -55,7 +55,8 @@ jobs:
       - name: Run tests
         shell: bash
         run: |
-          make venv
+          make install-sysdeps
+          make venv GROUP=test
           make ci-test
 
       - name: Run memleak tests
@@ -83,7 +84,7 @@ jobs:
           key: dprint-${{ hashFiles('.dprint.jsonc') }}
       - name: "Run linters"
         run: |
-          make venv
+          make venv GROUP=lint
           make ci-lint
       - name: "Run bot tests"
         run: |

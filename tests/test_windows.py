@@ -46,7 +46,7 @@ if WINDOWS and not PYPY:
         import win32con
         import win32file
         import win32process
-        import wmi  # requires "pip install wmi" / "make install-pydeps-test"
+        import wmi  # requires "pip install wmi" / "make venv"
 
 if WINDOWS:
     from psutil._pswindows import ERROR_PARTIAL_COPY

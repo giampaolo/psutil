@@ -46,9 +46,9 @@ jobs:
           release: "14.3"
           usesh: true
           run: |
-            ./scripts/internal/install-sysdeps.sh
-            gmake venv
-            gmake ci-install
+            ./scripts/internal/install-sysdeps.sh  # need gmake first
+            gmake venv GROUP=test
+            gmake print-sysinfo
             pw useradd -n tester -m
             chown -R tester .
             su tester -c "cd $(pwd) && LOGNAME=tester gmake test-parallel"
@@ -67,8 +67,8 @@ jobs:
           usesh: true
           run: |
             ./scripts/internal/install-sysdeps.sh
-            gmake venv
-            gmake ci-install
+            gmake venv GROUP=test
+            gmake print-sysinfo
             useradd -m tester
             chown -R tester .
             su tester -c "cd $(pwd) && gmake test-parallel"
@@ -87,8 +87,8 @@ jobs:
           usesh: true
           run: |
             ./scripts/internal/install-sysdeps.sh
-            gmake venv
-            gmake ci-install
+            gmake venv GROUP=test
+            gmake print-sysinfo
             useradd -m tester
             chown -R tester .
             su tester -c "cd $(pwd) && gmake test-parallel"

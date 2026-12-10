@@ -26,8 +26,7 @@ Build, setup and test
 
   .. code-block:: bash
 
-     make venv                  # create the virtualenv in .venv
-     make install-pydeps        # all python deps (linters, tests, docs)
+     make venv                  # create .venv, install all python deps
      make build                 # compile the C extension in place
      make test
 
@@ -52,7 +51,8 @@ Build, setup and test
      make test ARGS=tests/test_system.py
 
 - ``make`` targets run Python from a virtualenv (``.venv`` in the root
-  directory), which ``make venv`` creates. There's no need to activate it.
+  directory), which ``make venv`` creates. There's no need to activate it. To
+  install only some of the deps use ``GROUP``, e.g. ``make venv GROUP=test``.
 
 - To target a specific Python version pass ``PYTHON`` when the virtualenv is
   created. In order to switch to another version remove ``.venv`` first:
@@ -61,7 +61,6 @@ Build, setup and test
 
      rm -rf .venv
      make venv PYTHON=python3.13
-     make install-pydeps
      make build
      make test
 
@@ -194,7 +193,6 @@ Documentation
   .. code-block:: bash
 
      make venv
-     make install-pydeps
      cd docs/
      make html
 

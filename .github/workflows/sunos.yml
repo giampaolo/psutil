@@ -44,7 +44,6 @@ jobs:
           run: |
             set -x
             pkg install --accept developer/build/gnu-make || true
-            gmake venv
+            gmake venv GROUP=test
             gmake build
-            gmake install-pydeps-test
             gmake test-memleaks-parallel
