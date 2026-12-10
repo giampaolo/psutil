@@ -386,6 +386,7 @@ a.post-meta-featured:hover {
 .article:has(.post-meta-banner) blockquote,
 .article:has(.post-meta-banner) dd {
     font-family: var(--font-post-body);
+    font-size: 17px;
     line-height: 1.75;
 }
 
