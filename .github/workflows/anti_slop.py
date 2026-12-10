@@ -9,7 +9,7 @@
 Usage:
     # dry run, nothing is written
     python3 .github/workflows/anti_slop.py 3093
-    # close / label as you, with ~/.github.api.key
+    # close / label as you, with ~/.keys/github.api.key
     python3 .github/workflows/anti_slop.py 3093 --apply
     # close / label as github-actions[bot], via triage.yml
     gh workflow run triage.yml -f numbers="3093 3094"

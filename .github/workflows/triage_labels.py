@@ -716,7 +716,7 @@ def make_client():
 
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
-        path = os.path.expanduser("~/.anthropic.api.key")
+        path = os.path.expanduser("~/.keys/anthropic.api.key")
         if not os.path.exists(path):
             sys.exit(f"no ANTHROPIC_API_KEY and no {path}")
         with open(path) as f:
@@ -744,7 +744,7 @@ def parse_cli():
     p.add_argument("numbers", nargs="+", type=int, help="issue or PR numbers")
     p.add_argument(
         "--token",
-        default="~/.github.api.key",
+        default="~/.keys/github.api.key",
         help="file holding a GitHub token. GITHUB_TOKEN wins.",
     )
     p.add_argument("--model", default="claude-sonnet-5")

@@ -29,7 +29,7 @@ class GitHubError(Exception):
         self.code = code
 
 
-def load_token(path="~/.github.api.key"):
+def load_token(path="~/.keys/github.api.key"):
     global TOKEN
     TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
     if not TOKEN:
