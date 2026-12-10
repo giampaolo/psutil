@@ -373,7 +373,7 @@ pre-release:  ## Check if we're ready to produce a new release.
 	$(MAKE) clean
 	$(MAKE) create-dist
 	$(MAKE) check-dist
-	$(MAKE) install-pydeps
+	$(MAKE) build
 	@$(PYTHON) -c \
 		"import requests, sys; \
 		from packaging.version import parse; \
