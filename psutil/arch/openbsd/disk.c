@@ -34,10 +34,10 @@ psutil_disk_io_counters(PyObject *self, PyObject *args) {
     for (i = 0; i < dk_ndrive; i++) {
         py_disk_info = Py_BuildValue(
             "(KKKK)",
-            stats[i].ds_rxfer,  // num reads
-            stats[i].ds_wxfer,  // num writes
+            stats[i].ds_rxfer,   // num reads
+            stats[i].ds_wxfer,   // num writes
             stats[i].ds_rbytes,  // read bytes
-            stats[i].ds_wbytes  // write bytes
+            stats[i].ds_wbytes   // write bytes
         );
         if (!py_disk_info)
             goto error;

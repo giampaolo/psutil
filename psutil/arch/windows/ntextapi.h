@@ -26,7 +26,7 @@
 typedef LONG NTSTATUS;
 
 #ifndef NT_SUCCESS
-#define NT_SUCCESS(status) (((NTSTATUS)(status)) >= 0)
+    #define NT_SUCCESS(status) (((NTSTATUS)(status)) >= 0)
 #endif
 
 typedef LONG KPRIORITY;
@@ -60,16 +60,16 @@ NTSYSAPI NTSTATUS NTAPI NtQueryInformationFile(
 
 // https://github.com/ajkhoury/TestDll/blob/master/nt_ddk.h
 #define STATUS_INFO_LENGTH_MISMATCH ((NTSTATUS)0xC0000004L)
-#define STATUS_BUFFER_TOO_SMALL ((NTSTATUS)0xC0000023L)
-#define STATUS_ACCESS_DENIED ((NTSTATUS)0xC0000022L)
-#define STATUS_NOT_FOUND ((NTSTATUS)0xC0000225L)
-#define STATUS_BUFFER_OVERFLOW ((NTSTATUS)0x80000005L)
+#define STATUS_BUFFER_TOO_SMALL     ((NTSTATUS)0xC0000023L)
+#define STATUS_ACCESS_DENIED        ((NTSTATUS)0xC0000022L)
+#define STATUS_NOT_FOUND            ((NTSTATUS)0xC0000225L)
+#define STATUS_BUFFER_OVERFLOW      ((NTSTATUS)0x80000005L)
 
 // WtsApi32.h
 #define WTS_CURRENT_SERVER_HANDLE ((HANDLE)NULL)
-#define WINSTATIONNAME_LENGTH 32
-#define DOMAIN_LENGTH 17
-#define USERNAME_LENGTH 20
+#define WINSTATIONNAME_LENGTH     32
+#define DOMAIN_LENGTH             17
+#define USERNAME_LENGTH           20
 
 // ================================================================
 // Enums
@@ -79,22 +79,22 @@ NTSYSAPI NTSTATUS NTAPI NtQueryInformationFile(
 // OBJECT_INFORMATION_CLASS, PROCESSINFOCLASS and
 // SYSTEM_INFORMATION_CLASS enums. Values cross-checked against
 // System Informer's phnt (ntexapi.h, ntpsapi.h).
-#define FileBasicInformation 4
-#define FileStandardInformation 5
-#define MemoryWorkingSetInformation 1
-#define ObjectNameInformation 1
-#define ObjectTypesInformation 3
-#define ProcessBasicInformation 0
-#define ProcessCommandLineInformation 60
-#define ProcessHandleInformation 51
-#define ProcessIoPriority 33
-#define ProcessWow64Information 26
-#define SystemInterruptInformation 23
-#define SystemPerformanceInformation 2
-#define SystemProcessIdInformation 88
-#define SystemProcessInformation 5
+#define FileBasicInformation                  4
+#define FileStandardInformation               5
+#define MemoryWorkingSetInformation           1
+#define ObjectNameInformation                 1
+#define ObjectTypesInformation                3
+#define ProcessBasicInformation               0
+#define ProcessCommandLineInformation         60
+#define ProcessHandleInformation              51
+#define ProcessIoPriority                     33
+#define ProcessWow64Information               26
+#define SystemInterruptInformation            23
+#define SystemPerformanceInformation          2
+#define SystemProcessIdInformation            88
+#define SystemProcessInformation              5
 #define SystemProcessorPerformanceInformation 8
-#define SystemTimeOfDayInformation 3
+#define SystemTimeOfDayInformation            3
 
 
 // process suspend() / resume()
@@ -108,7 +108,7 @@ typedef enum _KTHREAD_STATE {
     Transition,
     DeferredReady,
     GateWait,
-    MaximumThreadState
+    MaximumThreadState,
 } KTHREAD_STATE, *PKTHREAD_STATE;
 
 typedef enum _KWAIT_REASON {
@@ -151,7 +151,7 @@ typedef enum _KWAIT_REASON {
     WrRundown,
     WrAlertByThreadId,
     WrDeferredPreempt,
-    MaximumWaitReason
+    MaximumWaitReason,
 } KWAIT_REASON, *PKWAIT_REASON;
 
 // users()
@@ -186,20 +186,20 @@ typedef enum _WTS_INFO_CLASS {
     WTSValidationInfo,  // Info Class value used to fetch Validation
                         // Information through the WTSQuerySessionInformation
     WTSSessionAddressV4,
-    WTSIsRemoteSession
+    WTSIsRemoteSession,
 } WTS_INFO_CLASS;
 
 typedef enum _WTS_CONNECTSTATE_CLASS {
-    WTSActive,  // User logged on to WinStation
-    WTSConnected,  // WinStation connected to client
+    WTSActive,        // User logged on to WinStation
+    WTSConnected,     // WinStation connected to client
     WTSConnectQuery,  // In the process of connecting to client
-    WTSShadow,  // Shadowing another WinStation
+    WTSShadow,        // Shadowing another WinStation
     WTSDisconnected,  // WinStation logged on without client
-    WTSIdle,  // Waiting for client to connect
-    WTSListen,  // WinStation is listening for connection
-    WTSReset,  // WinStation is being reset
-    WTSDown,  // WinStation is down due to error
-    WTSInit,  // WinStation in initialization
+    WTSIdle,          // Waiting for client to connect
+    WTSListen,        // WinStation is listening for connection
+    WTSReset,         // WinStation is being reset
+    WTSDown,          // WinStation is down due to error
+    WTSInit,          // WinStation in initialization
 } WTS_CONNECTSTATE_CLASS;
 
 // ================================================================
@@ -466,12 +466,12 @@ typedef struct _WTS_SESSION_INFOW {
 
 typedef struct _WTS_CLIENT_ADDRESS {
     DWORD AddressFamily;  // AF_INET, AF_INET6, AF_IPX, AF_NETBIOS, AF_UNSPEC
-    BYTE Address[20];  // client network address
+    BYTE Address[20];     // client network address
 } WTS_CLIENT_ADDRESS, *PWTS_CLIENT_ADDRESS;
 
 typedef struct _WTSINFOW {
     WTS_CONNECTSTATE_CLASS State;  // connection state (see enum)
-    DWORD SessionId;  // session id
+    DWORD SessionId;               // session id
     DWORD IncomingBytes;
     DWORD OutgoingBytes;
     DWORD IncomingFrames;
@@ -575,7 +575,7 @@ typedef struct _PEB32 {
     DWORD ProcessParameters;
     // more fields...
 } PEB32;
-#else  // ! _WIN64
+#else   // ! _WIN64
 typedef struct _PEB {
     BYTE Reserved1[2];
     BYTE BeingDebugged;

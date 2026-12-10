@@ -16,7 +16,7 @@
 #include <netinet/in.h>  // for xinpcb struct
 #include <netinet/in_pcb.h>
 #include <netinet/tcp_var.h>  // for struct xtcpcb
-#include <arpa/inet.h>  // for inet_ntop()
+#include <arpa/inet.h>        // for inet_ntop()
 #include <libutil.h>
 
 #include "../../arch/all/init.h"
@@ -55,11 +55,11 @@ sockaddr_port(int family, struct sockaddr_storage *ss) {
 
     if (family == AF_INET) {
         sin = (struct sockaddr_in *)ss;
-        return (sin->sin_port);
+        return sin->sin_port;
     }
     else {
         sin6 = (struct sockaddr_in6 *)ss;
-        return (sin6->sin6_port);
+        return sin6->sin6_port;
     }
 }
 
@@ -71,11 +71,11 @@ sockaddr_addr(int family, struct sockaddr_storage *ss) {
 
     if (family == AF_INET) {
         sin = (struct sockaddr_in *)ss;
-        return (&sin->sin_addr);
+        return &sin->sin_addr;
     }
     else {
         sin6 = (struct sockaddr_in6 *)ss;
-        return (&sin6->sin6_addr);
+        return &sin6->sin6_addr;
     }
 }
 
@@ -83,9 +83,9 @@ sockaddr_addr(int family, struct sockaddr_storage *ss) {
 static socklen_t
 sockaddr_addrlen(int family) {
     if (family == AF_INET)
-        return (sizeof(struct in_addr));
+        return sizeof(struct in_addr);
     else
-        return (sizeof(struct in6_addr));
+        return sizeof(struct in6_addr);
 }
 
 
@@ -94,11 +94,11 @@ sockaddr_matches(
     int family, int port, void *pcb_addr, struct sockaddr_storage *ss
 ) {
     if (sockaddr_port(family, ss) != port)
-        return (0);
-    return (
-        memcmp(sockaddr_addr(family, ss), pcb_addr, sockaddr_addrlen(family))
-        == 0
-    );
+        return 0;
+    return memcmp(
+               sockaddr_addr(family, ss), pcb_addr, sockaddr_addrlen(family)
+           )
+           == 0;
 }
 
 
@@ -189,7 +189,7 @@ search_tcplist(char *buf, struct kinfo_file *kif) {
                 continue;
         }
 
-        return (tp);
+        return tp;
     }
     return NULL;
 }

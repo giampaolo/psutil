@@ -13,19 +13,19 @@
 #include <sys/file.h>
 #include <sys/vnode.h>
 #ifdef PSUTIL_FREEBSD
-#include <sys/user.h>
-#include <libutil.h>
+    #include <sys/user.h>
+    #include <libutil.h>
 #endif
 
 #include "../../arch/all/init.h"
 
 
 #ifdef PSUTIL_FREEBSD
-#define KP(field) kp.ki_##field
-#define KP_RU(field) kp.ki_rusage.ru_##field
+    #define KP(field)    kp.ki_##field
+    #define KP_RU(field) kp.ki_rusage.ru_##field
 #else
-#define KP(field) kp.p_##field
-#define KP_RU(field) kp.p_uru_##field
+    #define KP(field)    kp.p_##field
+    #define KP_RU(field) kp.p_uru_##field
 #endif
 
 
@@ -110,7 +110,7 @@ psutil_proc_oneshot_kinfo(PyObject *self, PyObject *args) {
     // briefly exceed it. Difference is almost always 16KB. peak_rss is
     // 0 for kernel/root PIDs: we leave it as-is so the caller knows it
     // can't be relied upon.
-    if ((peak_rss < rss && peak_rss != 0)) {
+    if (peak_rss < rss && peak_rss != 0) {
         psutil_debug(
             "pid: %ld, ru_maxrss (%ld KB) < rss (%ld KB); using rss as "
             "peak_rss",

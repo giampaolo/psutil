@@ -60,10 +60,10 @@ psutil_disk_partitions(PyObject *self, PyObject *args) {
         if (!pylist_append_fmt(
                 py_retlist,
                 "(OOss)",
-                py_dev,  // device
-                py_mountp,  // mount point
+                py_dev,           // device
+                py_mountp,        // mount point
                 entry->mnt_type,  // fs type
-                entry->mnt_opts  // options
+                entry->mnt_opts   // options
             ))
         {
             goto error;

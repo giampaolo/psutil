@@ -31,13 +31,13 @@ psutil_cpu_stats(PyObject *self, PyObject *args) {
 
     return Py_BuildValue(
         "KKKKKKK",
-        (uint64_t)uv.swtch,  // ctx switches
-        (uint64_t)uv.intrs,  // interrupts
-        (uint64_t)uv.softs,  // soft interrupts
+        (uint64_t)uv.swtch,     // ctx switches
+        (uint64_t)uv.intrs,     // interrupts
+        (uint64_t)uv.softs,     // soft interrupts
         (uint64_t)uv.syscalls,  // syscalls
-        (uint64_t)uv.traps,  // traps
-        (uint64_t)uv.faults,  // faults
-        (uint64_t)uv.forks  // forks
+        (uint64_t)uv.traps,     // traps
+        (uint64_t)uv.faults,    // faults
+        (uint64_t)uv.forks      // forks
     );
 }
 

@@ -280,7 +280,8 @@ get_cmdline_nopeb(DWORD pid, WCHAR **pdata, SIZE_T *psize) {
         goto error;
     }
 
-    if (status != STATUS_BUFFER_OVERFLOW && status != STATUS_BUFFER_TOO_SMALL
+    if (status != STATUS_BUFFER_OVERFLOW
+        && status != STATUS_BUFFER_TOO_SMALL
         && status != STATUS_INFO_LENGTH_MISMATCH)
     {
         psutil_oserror_ntstatus(

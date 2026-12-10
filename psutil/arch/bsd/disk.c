@@ -6,12 +6,12 @@
 
 #include <Python.h>
 #if PSUTIL_NETBSD  // getvfsstat()
-#include <sys/types.h>
-#include <sys/statvfs.h>
+    #include <sys/types.h>
+    #include <sys/statvfs.h>
 #else  // getfsstat()
-#include <sys/param.h>
-#include <sys/ucred.h>
-#include <sys/mount.h>
+    #include <sys/param.h>
+    #include <sys/ucred.h>
+    #include <sys/mount.h>
 #endif
 
 #include "../../arch/all/init.h"
@@ -153,10 +153,10 @@ psutil_disk_partitions(PyObject *self, PyObject *args) {
         if (!pylist_append_fmt(
                 py_retlist,
                 "(OOss)",
-                py_dev,  // device
-                py_mountp,  // mount point
+                py_dev,              // device
+                py_mountp,           // mount point
                 fs[i].f_fstypename,  // fs type
-                opts  // options
+                opts                 // options
             ))
         {
             goto error;

@@ -14,33 +14,33 @@
 #include <unistd.h>
 
 #ifdef PSUTIL_AIX
-#include "../../arch/aix/ifaddrs.h"
+    #include "../../arch/aix/ifaddrs.h"
 #else
-#include <ifaddrs.h>
+    #include <ifaddrs.h>
 #endif
 
 #if defined(PSUTIL_LINUX)
-#include <netdb.h>
-#include <linux/types.h>
-#include <linux/if_packet.h>
+    #include <netdb.h>
+    #include <linux/types.h>
+    #include <linux/if_packet.h>
 #endif
 
 #if defined(PSUTIL_BSD) || defined(PSUTIL_OSX)
-#include <netdb.h>
-#include <netinet/in.h>
-#include <net/if_dl.h>
-#include <sys/sockio.h>
-#include <net/if_media.h>
-#include <net/if.h>
+    #include <netdb.h>
+    #include <netinet/in.h>
+    #include <net/if_dl.h>
+    #include <sys/sockio.h>
+    #include <net/if_media.h>
+    #include <net/if.h>
 #endif
 
 #if defined(PSUTIL_SUNOS)
-#include <netdb.h>
-#include <sys/sockio.h>
+    #include <netdb.h>
+    #include <sys/sockio.h>
 #endif
 
 #if defined(PSUTIL_AIX)
-#include <netdb.h>
+    #include <netdb.h>
 #endif
 
 #include "../../arch/all/init.h"
@@ -105,7 +105,7 @@ convert_ipaddr(struct sockaddr *addr, int family) {
     if (len > 0) {
         ptr = buf;
         for (n = 0; n < len; ++n) {
-            str_format(ptr, sizeof(ptr), "%02x:", data[n] & 0xff);
+            str_format(ptr, sizeof(ptr), "%02x:", data[n] & 0xFF);
             ptr += 3;
         }
         *--ptr = '\0';
@@ -517,11 +517,11 @@ get_nic_speed(int ifm_active) {
                     return 1;
 #endif
                 // 10 Mbit
-                case (IFM_10_T):  // 10BaseT - RJ45
-                case (IFM_10_2):  // 10Base2 - Thinnet
-                case (IFM_10_5):  // 10Base5 - AUI
+                case (IFM_10_T):    // 10BaseT - RJ45
+                case (IFM_10_2):    // 10Base2 - Thinnet
+                case (IFM_10_5):    // 10Base5 - AUI
                 case (IFM_10_STP):  // 10BaseT over shielded TP
-                case (IFM_10_FL):  // 10baseFL - Fiber
+                case (IFM_10_FL):   // 10baseFL - Fiber
                     return 10;
                 // 100 Mbit
                 case (IFM_100_TX):  // 100BaseTX - RJ45
@@ -547,7 +547,9 @@ get_nic_speed(int ifm_active) {
                 case (IFM_1000_T):
 #endif
                     return 1000;
-#if defined(IFM_10G_SR) || defined(IFM_10G_LR) || defined(IFM_10G_CX4) \
+#if defined(IFM_10G_SR)     \
+    || defined(IFM_10G_LR)  \
+    || defined(IFM_10G_CX4) \
     || defined(IFM_10G_T)
 #ifdef IFM_10G_SR
                 case (IFM_10G_SR):

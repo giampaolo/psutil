@@ -45,10 +45,10 @@ psutil_disk_partitions(PyObject *self, PyObject *args) {
         if (!pylist_append_fmt(
                 py_retlist,
                 "(OOss)",
-                py_dev,  // device
-                py_mountp,  // mount point
+                py_dev,        // device
+                py_mountp,     // mount point
                 mt->mnt_type,  // fs type
-                mt->mnt_opts  // options
+                mt->mnt_opts   // options
             ))
         {
             goto error;
@@ -109,7 +109,7 @@ psutil_disk_io_counters(PyObject *self, PyObject *args) {
             diskt[i].rblks * diskt[i].bsize,
             diskt[i].wblks * diskt[i].bsize,
             diskt[i].rserv / 1000 / 1000,  // from nano to milli secs
-            diskt[i].wserv / 1000 / 1000  // from nano to milli secs
+            diskt[i].wserv / 1000 / 1000   // from nano to milli secs
         );
         if (py_disk_info == NULL)
             goto error;

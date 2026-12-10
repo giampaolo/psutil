@@ -11,10 +11,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #if defined(PSUTIL_POSIX)
-#include <unistd.h>
+    #include <unistd.h>
 #endif
 #if defined(Py_TARGET_ABI3T) && defined(PSUTIL_POSIX)
-#include <pthread.h>
+    #include <pthread.h>
 #endif
 
 // We do this so that all .c files have to include only one header

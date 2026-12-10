@@ -1023,7 +1023,7 @@ psutil_proc_num_handles(PyObject *self, PyObject *args) {
 
 static char *
 get_region_protection_string(ULONG protection) {
-    switch (protection & 0xff) {
+    switch (protection & 0xFF) {
         case PAGE_READONLY:
             return "r--";
         case PAGE_READWRITE:

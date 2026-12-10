@@ -21,8 +21,9 @@
 #define MAX_TRIES 3
 
 // net_if_addrs() needs the unicast addresses. Skip the rest.
-#define GAA_FLAGS                                    \
-    (GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST \
+#define GAA_FLAGS              \
+    (GAA_FLAG_SKIP_ANYCAST     \
+     | GAA_FLAG_SKIP_MULTICAST \
      | GAA_FLAG_SKIP_DNS_SERVER)
 
 // net_io_counters() and net_if_stats() don't need unicast, and it's
@@ -252,7 +253,7 @@ psutil_net_if_addrs(PyObject *self, PyObject *args) {
                     py_mac_address,
                     Py_None,  // netmask (not supported)
                     Py_None,  // broadcast (not supported)
-                    Py_None  // ptp (not supported on Windows)
+                    Py_None   // ptp (not supported on Windows)
                 ))
             {
                 goto error;
@@ -341,7 +342,7 @@ psutil_net_if_addrs(PyObject *self, PyObject *args) {
                         py_address,
                         py_netmask,
                         Py_None,  // broadcast (not supported)
-                        Py_None  // ptp (not supported on Windows)
+                        Py_None   // ptp (not supported on Windows)
                     ))
                 {
                     goto error;

@@ -89,7 +89,9 @@ psutil_posix_add_constants(PyObject *mod) {
     if (!mod)
         return -1;
 
-#if defined(PSUTIL_BSD) || defined(PSUTIL_OSX) || defined(PSUTIL_SUNOS) \
+#if defined(PSUTIL_BSD)      \
+    || defined(PSUTIL_OSX)   \
+    || defined(PSUTIL_SUNOS) \
     || defined(PSUTIL_AIX)
     PSUTIL_ADD_INT(mod, "AF_LINK", AF_LINK);
 #endif

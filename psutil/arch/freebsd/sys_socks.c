@@ -21,7 +21,7 @@
 #include <netinet/ip.h>
 #include <netinet/in_pcb.h>
 #include <netinet/tcp_var.h>  // for struct xtcpcb
-#include <arpa/inet.h>  // for inet_ntop()
+#include <arpa/inet.h>        // for inet_ntop()
 
 #include "../../arch/all/init.h"
 
@@ -214,11 +214,11 @@ gather_inet(
                 py_retlist,
                 "iiiNNi" _Py_PARSE_PID,
                 xf->xf_fd,  // fd
-                family,  // family
-                type,  // type
-                py_laddr,  // laddr
-                py_raddr,  // raddr
-                status,  // status
+                family,     // family
+                type,       // type
+                py_laddr,   // laddr
+                py_raddr,   // raddr
+                status,     // status
                 xf->xf_pid  // pid
             ))
         {
@@ -326,13 +326,13 @@ gather_unix(
         if (!pylist_append_fmt(
                 py_retlist,
                 "(iiiOsii)",
-                xf->xf_fd,  // fd
-                AF_UNIX,  // family
-                proto,  // type
-                py_lpath,  // lpath
-                "",  // rath
+                xf->xf_fd,         // fd
+                AF_UNIX,           // family
+                proto,             // type
+                py_lpath,          // lpath
+                "",                // rath
                 PSUTIL_CONN_NONE,  // status
-                xf->xf_pid  // pid
+                xf->xf_pid         // pid
             ))
         {
             goto error;

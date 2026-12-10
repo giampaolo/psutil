@@ -422,7 +422,8 @@ psutil_winservice_query_descr(PyObject *self, PyObject *args) {
     Py_END_ALLOW_THREADS
     err = GetLastError();
 
-    if ((err == ERROR_NOT_FOUND) || (err == ERROR_FILE_NOT_FOUND)
+    if ((err == ERROR_NOT_FOUND)
+        || (err == ERROR_FILE_NOT_FOUND)
         || (err == ERROR_MUI_FILE_NOT_FOUND))
     {
         psutil_debug(

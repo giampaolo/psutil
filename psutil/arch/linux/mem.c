@@ -19,12 +19,12 @@ psutil_linux_sysinfo(PyObject *self, PyObject *args) {
     // note: boot time might also be determined from here
     return Py_BuildValue(
         "(kkkkkkI)",
-        info.totalram,  // total
-        info.freeram,  // free
+        info.totalram,   // total
+        info.freeram,    // free
         info.bufferram,  // buffer
         info.sharedram,  // shared
         info.totalswap,  // swap tot
-        info.freeswap,  // swap free
-        info.mem_unit  // multiplier
+        info.freeswap,   // swap free
+        info.mem_unit    // multiplier
     );
 }

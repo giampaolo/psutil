@@ -56,7 +56,7 @@ psutil_read_process_table(int *num) {
     struct procentry64 *p;
     int Np = 0;  // number of processes allocated in 'processes'
     int np = 0;  // number of processes read into 'processes'
-    int i;  // number of processes read in current iteration
+    int i;       // number of processes read in current iteration
 
     msz = (size_t)(PROCSIZE * PROCINFO_INCR);
     processes = (struct procentry64 *)malloc(msz);
@@ -131,14 +131,14 @@ psutil_proc_oneshot(PyObject *self, PyObject *args) {
 
     return Py_BuildValue(
         "KKKdiiiK",
-        (unsigned long long)info.pr_ppid,  // parent pid
+        (unsigned long long)info.pr_ppid,    // parent pid
         (unsigned long long)info.pr_rssize,  // rss
-        (unsigned long long)info.pr_size,  // vms
-        TV2DOUBLE(info.pr_start),  // create time
-        (int)info.pr_lwp.pr_nice,  // nice
-        (int)info.pr_nlwp,  // no. of threads
-        (int)status.pr_stat,  // status code
-        (unsigned long long)info.pr_ttydev  // tty nr
+        (unsigned long long)info.pr_size,    // vms
+        TV2DOUBLE(info.pr_start),            // create time
+        (int)info.pr_lwp.pr_nice,            // nice
+        (int)info.pr_nlwp,                   // no. of threads
+        (int)status.pr_stat,                 // status code
+        (unsigned long long)info.pr_ttydev   // tty nr
     );
 }
 
@@ -480,7 +480,7 @@ psutil_proc_page_faults(PyObject *self, PyObject *args) {
         py_tuple = Py_BuildValue(
             "LL",
             (long long)p->pi_minflt,  // minor
-            (long long)p->pi_majflt  // major
+            (long long)p->pi_majflt   // major
         );
         free(processes);
         return py_tuple;

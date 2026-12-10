@@ -33,7 +33,7 @@
 // Read from kernel memory.
 static int
 psutil_kread(
-    int Kd,  // kernel memory file descriptor
+    int Kd,     // kernel memory file descriptor
     KA_T addr,  // kernel memory address
     char *buf,  // buffer to receive data
     size_t len  // length to read

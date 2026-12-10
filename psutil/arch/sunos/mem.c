@@ -92,7 +92,7 @@ psutil_memory_swap(PyObject *self, PyObject *args) {
         {
             flag = 1;
             cpu = (cpu_stat_t *)k->ks_data;
-            sin += cpu->cpu_vminfo.pgswapin;  // num pages swapped in
+            sin += cpu->cpu_vminfo.pgswapin;    // num pages swapped in
             sout += cpu->cpu_vminfo.pgswapout;  // num pages swapped out
         }
         k = k->ks_next;

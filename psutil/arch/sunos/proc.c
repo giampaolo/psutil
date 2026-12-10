@@ -58,18 +58,18 @@ psutil_proc_oneshot(PyObject *self, PyObject *args) {
         return NULL;
     return Py_BuildValue(
         "ikkdiiilIIII",
-        info.pr_ppid,  // parent pid
-        info.pr_rssize,  // rss
-        info.pr_size,  // vms
+        info.pr_ppid,                     // parent pid
+        info.pr_rssize,                   // rss
+        info.pr_size,                     // vms
         PSUTIL_TV2DOUBLE(info.pr_start),  // create time
-        info.pr_lwp.pr_nice - NZERO,  // nice
-        info.pr_nlwp,  // no. of threads
-        info.pr_lwp.pr_state,  // status code
-        (long)info.pr_ttydev,  // tty nr, PRNODEV becomes -1
-        info.pr_uid,  // real user id
-        info.pr_euid,  // effective user id
-        info.pr_gid,  // real group id
-        info.pr_egid  // effective group id
+        info.pr_lwp.pr_nice - NZERO,      // nice
+        info.pr_nlwp,                     // no. of threads
+        info.pr_lwp.pr_state,             // status code
+        (long)info.pr_ttydev,             // tty nr, PRNODEV becomes -1
+        info.pr_uid,                      // real user id
+        info.pr_euid,                     // effective user id
+        info.pr_gid,                      // real group id
+        info.pr_egid                      // effective group id
     );
 }
 

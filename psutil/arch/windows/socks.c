@@ -14,9 +14,9 @@
 #include "../../arch/all/init.h"
 
 
-#define BYTESWAP_USHORT(x) ((((USHORT)(x) << 8) | ((USHORT)(x) >> 8)) & 0xffff)
+#define BYTESWAP_USHORT(x) ((((USHORT)(x) << 8) | ((USHORT)(x) >> 8)) & 0xFFFF)
 #define STATUS_UNSUCCESSFUL 0xC0000001
-#define MAX_TRIES 3
+#define MAX_TRIES           3
 
 
 // Note about GetExtended[Tcp|Udp]Table syscalls: due to other processes

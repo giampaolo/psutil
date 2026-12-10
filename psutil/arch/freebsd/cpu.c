@@ -113,11 +113,11 @@ psutil_cpu_stats(PyObject *self, PyObject *args) {
 
     return Py_BuildValue(
         "KKKKK",
-        (unsigned long long)v_swtch,  // ctx switches
-        (unsigned long long)v_intr,  // interrupts
-        (unsigned long long)v_soft,  // software interrupts
+        (unsigned long long)v_swtch,    // ctx switches
+        (unsigned long long)v_intr,     // interrupts
+        (unsigned long long)v_soft,     // software interrupts
         (unsigned long long)v_syscall,  // syscalls
-        (unsigned long long)v_trap  // traps
+        (unsigned long long)v_trap      // traps
     );
 }
 

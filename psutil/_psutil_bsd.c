@@ -9,18 +9,18 @@
 #include <Python.h>
 #include <sys/types.h>  // NODEV
 #include <sys/proc.h>
-#include <sys/param.h>  // BSD version
+#include <sys/param.h>        // BSD version
 #include <netinet/tcp_fsm.h>  // for TCP connection states
 
 #include "arch/all/init.h"
 #include "arch/bsd/init.h"
 
 #ifdef PSUTIL_FREEBSD
-#include "arch/freebsd/init.h"
+    #include "arch/freebsd/init.h"
 #elif PSUTIL_OPENBSD
-#include "arch/openbsd/init.h"
+    #include "arch/openbsd/init.h"
 #elif PSUTIL_NETBSD
-#include "arch/netbsd/init.h"
+    #include "arch/netbsd/init.h"
 #endif
 
 

@@ -21,7 +21,7 @@
 #include "../../arch/all/init.h"
 
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
-#define SIZE(p) MAX((p).sa_len, sizeof(p))
+#define SIZE(p)   MAX((p).sa_len, sizeof(p))
 
 
 static struct sockaddr *
@@ -146,5 +146,5 @@ error:
     if (sd != -1)
         close(sd);
     freeifaddrs(*ifap);
-    return (-1);
+    return -1;
 }

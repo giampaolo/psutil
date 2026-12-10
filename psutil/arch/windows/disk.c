@@ -11,7 +11,7 @@
 
 
 #ifndef _ARRAYSIZE
-#define _ARRAYSIZE(a) (sizeof(a) / sizeof(a[0]))
+    #define _ARRAYSIZE(a) (sizeof(a) / sizeof(a[0]))
 #endif
 
 
@@ -339,7 +339,9 @@ append_folder_mounts(PyObject *py_retlist, int all) {
         Py_END_ALLOW_THREADS
 
         // by default we only show hard drives and cd-roms
-        if (!all && (type != DRIVE_FIXED) && (type != DRIVE_REMOVABLE)
+        if (!all
+            && (type != DRIVE_FIXED)
+            && (type != DRIVE_REMOVABLE)
             && (type != DRIVE_CDROM))
         {
             continue;
@@ -419,8 +421,10 @@ psutil_disk_partitions(PyObject *self, PyObject *args) {
 
         // by default we only show hard drives and cd-roms
         if (all == 0) {
-            if ((type == DRIVE_UNKNOWN) || (type == DRIVE_NO_ROOT_DIR)
-                || (type == DRIVE_REMOTE) || (type == DRIVE_RAMDISK))
+            if ((type == DRIVE_UNKNOWN)
+                || (type == DRIVE_NO_ROOT_DIR)
+                || (type == DRIVE_REMOTE)
+                || (type == DRIVE_RAMDISK))
             {
                 goto next;
             }

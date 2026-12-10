@@ -74,7 +74,8 @@ psutil_users(PyObject *self, PyObject *args) {
     if (py_retlist == NULL)
         return NULL;
 
-    if (WTSEnumerateSessionsW == NULL || WTSQuerySessionInformationW == NULL
+    if (WTSEnumerateSessionsW == NULL
+        || WTSQuerySessionInformationW == NULL
         || WTSFreeMemory == NULL)
     {
         // If we don't run in an environment that is a Remote Desktop Services

@@ -16,8 +16,9 @@
 // process one is p_realstat. A dying process goes SDYING -> SDEAD
 // -> SZOMB, and only the last one has the same value as its LWP
 // counterpart.
-#define PSUTIL_KINFO_ZOMBIE(kp)                            \
-    ((kp).p_realstat == SZOMB || (kp).p_realstat == SDYING \
+#define PSUTIL_KINFO_ZOMBIE(kp)   \
+    ((kp).p_realstat == SZOMB     \
+     || (kp).p_realstat == SDYING \
      || (kp).p_realstat == SDEAD)
 #elif defined(PSUTIL_OPENBSD)
 // According to /usr/include/sys/proc.h SZOMB is unused.

@@ -15,7 +15,7 @@
 #include <limits.h>
 #include <unistd.h>
 #ifdef PSUTIL_FREEBSD
-#include <sys/user.h>
+    #include <sys/user.h>
 #endif
 
 #include "../../arch/all/init.h"

@@ -78,7 +78,8 @@ psutil_heap_info(PyObject *self, PyObject *args) {
 
     // VirtualAlloc'd regions (large allocations / mmap|hblkhd equivalent).
     while (VirtualQuery(addr, &mbi, sizeof(mbi)) == sizeof(mbi)) {
-        if (mbi.State == MEM_COMMIT && mbi.Type == MEM_PRIVATE
+        if (mbi.State == MEM_COMMIT
+            && mbi.Type == MEM_PRIVATE
             && (mbi.AllocationProtect & PAGE_READWRITE))
         {
             int is_heap_region = 0;

@@ -69,11 +69,11 @@ psutil_users(PyObject *self, PyObject *args) {
         if (!pylist_append_fmt(
                 py_retlist,
                 "OOOd" _Py_PARSE_PID,
-                py_username,  // username
-                py_tty,  // tty
-                py_hostname,  // hostname
+                py_username,               // username
+                py_tty,                    // tty
+                py_hostname,               // hostname
                 (double)ut->ut_tv.tv_sec,  // tstamp
-                ut->ut_pid  // process id
+                ut->ut_pid                 // process id
             ))
         {
             goto error;

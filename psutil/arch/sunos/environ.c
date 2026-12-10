@@ -172,7 +172,7 @@ read_cstrings_block(int fd, off_t offset, size_t ptr_size, size_t count) {
     for (i = 0; i < count; i++) {
         result[i] = read_cstring_offt(
             fd,
-            (ptr_size == 4 ? ((uint32_t *)pblock)[i] : ((uint64_t *)pblock)[i])
+            ptr_size == 4 ? ((uint32_t *)pblock)[i] : ((uint64_t *)pblock)[i]
         );
 
         if (!result[i])

@@ -10,9 +10,9 @@
 #include <sys/core.h>
 
 #define PROCINFO_INCR (256)
-#define PROCSIZE (sizeof(struct procentry64))
-#define FDSINFOSIZE (sizeof(struct fdsinfo64))
-#define KMEM "/dev/kmem"
+#define PROCSIZE      (sizeof(struct procentry64))
+#define FDSINFOSIZE   (sizeof(struct fdsinfo64))
+#define KMEM          "/dev/kmem"
 
 typedef u_longlong_t KA_T;
 

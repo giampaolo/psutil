@@ -62,11 +62,11 @@ psutil_users(PyObject *self, PyObject *args) {
         if (!pylist_append_fmt(
                 py_retlist,
                 "(OOOdO)",
-                py_username,  // username
-                py_tty,  // tty
-                py_hostname,  // hostname
+                py_username,         // username
+                py_tty,              // tty
+                py_hostname,         // hostname
                 (double)ut.ut_time,  // start time
-                Py_None  // pid
+                Py_None              // pid
             ))
         {
             goto error;

@@ -6,7 +6,7 @@
 
 #include <Python.h>
 #include <sys/syscall.h>  // __NR_*
-#include <sched.h>  // CPU_ALLOC
+#include <sched.h>        // CPU_ALLOC
 
 PyObject *psutil_disk_partitions(PyObject *self, PyObject *args);
 PyObject *psutil_linux_sysinfo(PyObject *self, PyObject *args);

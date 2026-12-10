@@ -14,23 +14,23 @@
 extern SYSTEM_INFO PSUTIL_SYSTEM_INFO;
 extern CRITICAL_SECTION PSUTIL_CRITICAL_SECTION;
 
-#define MALLOC(x) HeapAlloc(GetProcessHeap(), 0, (x))
+#define MALLOC(x)      HeapAlloc(GetProcessHeap(), 0, (x))
 #define MALLOC_ZERO(x) HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (x))
-#define FREE(x) HeapFree(GetProcessHeap(), 0, (x))
+#define FREE(x)        HeapFree(GetProcessHeap(), 0, (x))
 
-#define _NT_FACILITY_MASK 0xfff
+#define _NT_FACILITY_MASK  0xFFF
 #define _NT_FACILITY_SHIFT 16
 #define _NT_FACILITY(status) \
     ((((ULONG)(status)) >> _NT_FACILITY_SHIFT) & _NT_FACILITY_MASK)
 
-#define NT_NTWIN32(status) (_NT_FACILITY(status) == FACILITY_WIN32)
-#define WIN32_FROM_NTSTATUS(status) (((ULONG)(status)) & 0xffff)
+#define NT_NTWIN32(status)          (_NT_FACILITY(status) == FACILITY_WIN32)
+#define WIN32_FROM_NTSTATUS(status) (((ULONG)(status)) & 0xFFFF)
 
 #define LO_T 1e-7
 #define HI_T 429.4967296
 
 #ifndef AF_INET6
-#define AF_INET6 23
+    #define AF_INET6 23
 #endif
 
 double psutil_filetime_to_unix(FILETIME ft);

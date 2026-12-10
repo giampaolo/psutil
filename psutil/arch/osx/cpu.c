@@ -24,15 +24,15 @@
 #include <sys/sysctl.h>
 #include <mach/mach.h>
 #if defined(__arm64__) || defined(__aarch64__)
-#include <CoreFoundation/CoreFoundation.h>
-#include <IOKit/IOKitLib.h>
+    #include <CoreFoundation/CoreFoundation.h>
+    #include <IOKit/IOKitLib.h>
 #endif
 
 #include "../../arch/all/init.h"
 
 // added in macOS 12
 #ifndef kIOMainPortDefault
-#define kIOMainPortDefault 0
+    #define kIOMainPortDefault 0
 #endif
 
 PyObject *

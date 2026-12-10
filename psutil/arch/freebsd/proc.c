@@ -359,13 +359,13 @@ psutil_proc_memory_maps(PyObject *self, PyObject *args) {
         if (!pylist_append_fmt(
                 py_retlist,
                 "ssOKKii",
-                addr,  // "start-end" address
-                perms,  // "rwx" permissions
+                addr,     // "start-end" address
+                perms,    // "rwx" permissions
                 py_path,  // path
                 (unsigned long long)kve->kve_resident * pagesize,  // rss
-                (unsigned long long)kve->kve_private_resident  // private
+                (unsigned long long)kve->kve_private_resident      // private
                     * pagesize,
-                kve->kve_ref_count,  // ref count
+                kve->kve_ref_count,    // ref count
                 kve->kve_shadow_count  // shadow count
             ))
         {

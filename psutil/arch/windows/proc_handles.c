@@ -84,19 +84,19 @@
 #include "../../arch/all/init.h"
 
 
-#define THREAD_TIMEOUT 100  // ms
+#define THREAD_TIMEOUT    100   // ms
 #define KILL_JOIN_TIMEOUT 1000  // ms
 
 typedef struct {
     HANDLE hThread;
-    HANDLE hStartEvent;  // auto-reset, main -> worker: work is ready
-    HANDLE hDoneEvent;  // auto-reset, worker -> main: work is done
-    HANDLE hFile;  // in: the handle to query
+    HANDLE hStartEvent;        // auto-reset, main -> worker: work is ready
+    HANDLE hDoneEvent;         // auto-reset, worker -> main: work is done
+    HANDLE hFile;              // in: the handle to query
     PUNICODE_STRING fileName;  // in: caller-allocated result buffer
-    ULONG bufferSize;  // in
-    ULONG returnLength;  // out
-    NTSTATUS status;  // out
-    int quit;  // main thread asks the worker to exit
+    ULONG bufferSize;          // in
+    ULONG returnLength;        // out
+    NTSTATUS status;           // out
+    int quit;                  // main thread asks the worker to exit
 } Worker;
 
 
@@ -256,7 +256,8 @@ worker_loop(LPVOID lpvParam) {
                 sizeof(info),
                 (FILE_INFORMATION_CLASS)FileStandardInformation
             ))
-            && !info.Directory && !info.DeletePending)
+            && !info.Directory
+            && !info.DeletePending)
         {
             wanted = TRUE;
             // A handle to the index stream of a directory reports
