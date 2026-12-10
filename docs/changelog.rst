@@ -260,6 +260,7 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
   saving ~10 secs per CI run.
 - :gh:`3066`: the C extension is now compiled with ``-Wall -Wextra`` (``/W4``
   on Windows), with warnings as errors in CI.
+- :gh:`3221`: ``make`` now runs Python from a virtual environment (``.venv``).
 
 **Bug fixes: cross-platform**
 
