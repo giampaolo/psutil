@@ -38,7 +38,6 @@ Build, setup and test
   .. code-block:: bash
 
      make clean
-     make test
      make test-parallel
      make test-memleaks
      make coverage
@@ -51,12 +50,6 @@ Build, setup and test
   .. code-block:: bash
 
      make test ARGS=tests/test_system.py
-
-- ``make build`` compiles the extension in place, so you can import psutil
-  straight from the repo. No need to install it.
-
-- Don't use ``sudo``, except for the ``install-sysdeps-*`` targets, which
-  invoke it themselves when needed.
 
 - ``make`` targets run Python from a virtualenv (``.venv`` in the root
   directory), which ``make venv`` creates. There's no need to activate it.
