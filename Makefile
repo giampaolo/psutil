@@ -2,16 +2,15 @@
 #
 # - To use this on Windows install Git For Windows first, then launch a Git
 #   Bash Shell.
-# - To use a specific Python version run: `make install PYTHON=python3.13`.
+# - Everything runs from .venv, so run `make venv` first. To use a
+#   specific Python version: `make venv PYTHON=python3.13`.
 # - To append an argument to a command use ARGS, e.g: `make test ARGS="-k
 #   some_test`.
-# - Needs GNU make >= 4.0, and must also parse with BSD make, which runs
-#   `make ci-test` on the *BSD CI. BSD make dies on a `:` inside `$(...)`,
-#   so keep those out of file scope. Other GNU-only bits are fine as long
-#   as they stay in targets the BSDs don't run.
+# - Needs GNU make >= 4.0 (`gmake` on BSD).
 
 # Configurable
-PYTHON = python3
+VENV ?= $(CURDIR)/.venv
+PYTHON = $(if $(filter $(OS),Windows_NT),python,python3)
 ARGS =
 STAGED =
 
@@ -19,22 +18,39 @@ PYTHON_ENV_VARS = PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL
 SUDO = $(if $(filter $(OS),Windows_NT),,sudo -E)
 DPRINT = ~/.dprint/bin/dprint
 DPRINT_FILES = '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.js' '*.css' '*.sh' '.clang-format'
-INSTALL_PYDEPS = PYTHON=$(PYTHON) ./scripts/internal/install-pydeps.sh
+INSTALL_PYDEPS = PYTHON="$(PYTHON)" VENV="$(VENV)" ./scripts/internal/install-pydeps.sh
+
+# put the venv first in PATH
+ifeq ($(OS),Windows_NT)
+export PATH := $(VENV)/Scripts;$(PATH)
+else
+export PATH := $(VENV)/bin:$(PATH)
+endif
+
+# Require .venv, else we'd silently use the system python3. (.DEFAULT is
+# what bash completion runs.)
+ifeq ($(shell test -d "$(VENV)" && echo 1),)
+ifneq ($(filter-out .DEFAULT venv clean help install-sysdeps%,$(MAKECMDGOALS)),)
+$(error $(VENV) is missing, run `make venv` first)
+endif
+endif
 
 # `make` called with no args is like `make help`
 .DEFAULT_GOAL := help
-.MAIN: help  # BSD make support
-.PHONY: build test
+.PHONY: build test venv
 
-# install git hook (skipped in worktrees, where .git is a file)
+# install git hook (skipped in worktrees, where .git is a file, and on
+# Windows, where ln makes a copy)
+ifneq ($(OS),Windows_NT)
 _ := $(shell test -d .git && mkdir -p .git/hooks/ && ln -sf ../../scripts/internal/git_pre_commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit)
+endif
 
 # ===================================================================
 # Install
 # ===================================================================
 
 clean:  ## Remove all build files.
-	@find . -name .git -prune -o \( \
+	@find . \( -name .git -o -name .venv \) -prune -o \( \
 		-type d -name __pycache__ \
 		-o -type f -name '*.bak' \
 		-o -type f -name '*.orig' \
@@ -62,22 +78,15 @@ clean:  ## Remove all build files.
 		pytest-cache-files* \
 		wheelhouse
 
+venv:  ## Create .venv if missing, install build deps.
+	$(INSTALL_PYDEPS) --group build
+
 build:  ## Compile (in parallel) without installing.
 	@# "build_ext -i" copies compiled *.so files in ./psutil directory in order
 	@# to allow "import psutil" when using the interactive interpreter from
 	@# within  this directory.
 	$(PYTHON_ENV_VARS) $(PYTHON) setup.py build_ext --inplace
 	$(PYTHON_ENV_VARS) $(PYTHON) -c "import psutil"  # make sure it actually worked
-
-install:  ## Install this package as current user in edit / development mode.
-	# --no-build-isolation: reuse setuptools installed above instead of
-	# downloading another copy into a temporary build env.
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --no-build-isolation --editable .
-	$(PYTHON_ENV_VARS) $(PYTHON) -c "import psutil"  # make sure it actually worked
-
-uninstall:  ## Uninstall this package via pip.
-	cd ..; $(PYTHON_ENV_VARS) $(PYTHON) -m pip uninstall -y -v psutil || true
-	$(PYTHON_ENV_VARS) $(PYTHON) scripts/internal/purge_installation.py
 
 install-sysdeps:  ## Install system deps needed to compile psutil.
 	./scripts/internal/install-sysdeps.sh
@@ -87,20 +96,17 @@ install-sysdeps-test:  ## Install CLI tools needed to run unit tests.
 
 # ---
 
-install-pydeps-build:  ## Install python deps necessary to compile psutil.
-	$(INSTALL_PYDEPS) --group build
+install-pydeps:  ## Install all python deps (for local development).
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group dev --group docs --editable .
 
 install-pydeps-test:  ## Install python deps necessary to run unit tests.
-	$(INSTALL_PYDEPS) --group test
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group test --editable .
 
 install-pydeps-lint:  ## Install python deps necessary to run linters.
 	$(INSTALL_PYDEPS) --group lint
 
 install-pydeps-docs:  ## Install python deps necessary to build the doc.
-	$(INSTALL_PYDEPS) --group docs
-
-install-pydeps-dev:  ## Install python deps meant for local development.
-	$(INSTALL_PYDEPS) --group dev
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group docs --editable .
 
 # ===================================================================
 # Tests
@@ -181,7 +187,8 @@ test-platform:  ## Run specific platform tests only.
 
 test-sudo:  ## Run tests requiring root privileges.
 	# Use unittest runner because pytest may not be installed as root.
-	$(SUDO) $(PYTHON_ENV_VARS) $(PYTHON) -m unittest -v tests.test_sudo
+	@# env PATH: sudo resets PATH (secure_path), even with -E.
+	$(SUDO) env PATH="$$PATH" $(PYTHON_ENV_VARS) $(PYTHON) -m unittest -v tests.test_sudo
 
 test-last-failed:  ## Re-run tests which failed on last run
 	$(RUN_TEST) --last-failed $(ARGS)
@@ -294,9 +301,6 @@ ci-lint:  ## Run all linters on GitHub CI.
 
 ci-install:  ## Install deps and build on GitHub CI.
 	$(MAKE) install-sysdeps
-	# Editable install: it builds in-place, and having psutil already
-	# installed stops pip from pulling it from PyPI for psleak.
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --editable .
 	$(MAKE) install-pydeps-test
 	$(MAKE) print-sysinfo
 	# Warm pywin32's gen_py cache: concurrent first imports of wmi in
@@ -369,7 +373,7 @@ pre-release:  ## Check if we're ready to produce a new release.
 	$(MAKE) clean
 	$(MAKE) create-dist
 	$(MAKE) check-dist
-	$(MAKE) install
+	$(MAKE) build
 	@$(PYTHON) -c \
 		"import requests, sys; \
 		from packaging.version import parse; \

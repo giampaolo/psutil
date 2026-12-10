@@ -1,7 +1,8 @@
 #!/bin/sh
 
-# Install Python deps with uv, installing uv itself if missing. Falls back
-# on pip where uv ships no binary for the platform (BSD, AIX, SunOS).
+# Install Python deps into .venv, creating it with $PYTHON if missing.
+# Uses uv (installing it if missing), or pip if uv can't be installed
+# (BSD, AIX, SunOS, Linux ppc64...).
 # NOTE: this script MUST be kept compatible with the `sh` shell.
 
 set -e
@@ -10,60 +11,52 @@ if [ -z "$PYTHON" ]; then
     PYTHON=python3
 fi
 
-UV=
+if [ -z "$VENV" ]; then
+    VENV=.venv
+fi
 
-# --- pip
-
-install_pip() {
-    echo "installing pip"
-    "$PYTHON" "$(dirname "$0")/install_pip.py"
-}
-
-pip_install() {
-    install_pip
-    echo "installing $* via pip"
-    PIP_BREAK_SYSTEM_PACKAGES=1 "$PYTHON" -m pip install \
-        --upgrade \
-        --upgrade-strategy eager \
-        "$@"
-}
+# Where we install uv.
+PATH=$PATH:$HOME/.local/bin
 
 # --- uv
 
-find_uv() {
-    if command -v uv > /dev/null 2>&1; then
-        UV=$(command -v uv)
-    else
-        UV=$("$PYTHON" -c \
-            'from uv import find_uv_bin; print(find_uv_bin())' 2> /dev/null) || UV=
-    fi
-}
-
 install_uv() {
-    install_pip || return
-    echo "installing uv"
-    # --only-binary: pick up the .whl, else fail
-    PIP_BREAK_SYSTEM_PACKAGES=1 "$PYTHON" -m pip install \
-        --only-binary=:all: \
-        --upgrade \
-        'uv>=0.8.8'
+    if ! command -v uv > /dev/null 2>&1; then
+        echo "installing uv"
+        curl -LsSf https://astral.sh/uv/install.sh |
+            env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh || true
+    fi
 }
 
 uv_install() {
-    echo "installing $* via uv"
-    # When the interpreter is not writable, pip falls back to the user
-    # base; uv does not, so check ourselves. --prefix is not exactly
-    # pip --user, but avoids requiring a venv or root.
-    user_base=$("$PYTHON" -c \
-        'import os, site, sysconfig
-writable = os.access(sysconfig.get_path("purelib"), os.W_OK)
-print("" if writable else site.getuserbase())')
-    if [ -n "$user_base" ]; then
-        set -- --prefix "$user_base" "$@"
+    if [ ! -d "$VENV" ]; then
+        # Else uv may pick one of its own managed Pythons.
+        uv venv --seed --python "$PYTHON" --python-preference only-system "$VENV"
     fi
-    "$UV" pip install \
-        --python "$("$PYTHON" -c 'import sys; print(sys.executable)')" \
+    echo "installing $* via uv"
+    uv pip install --python "$VENV" --upgrade "$@"
+}
+
+# --- pip
+
+pip_install() {
+    if [ ! -d "$VENV" ]; then
+        echo "creating $VENV"
+        "$PYTHON" -m venv "$VENV"
+    fi
+
+    if [ -d "$VENV/Scripts" ]; then
+        VENV_PYTHON=$VENV/Scripts/python # Windows
+    else
+        VENV_PYTHON=$VENV/bin/python
+    fi
+
+    # --group needs pip >= 25.1
+    "$VENV_PYTHON" -m pip install --upgrade pip
+    echo "installing $* via pip"
+    "$VENV_PYTHON" -m pip install \
         --upgrade \
+        --upgrade-strategy eager \
         "$@"
 }
 
@@ -73,16 +66,12 @@ main() {
         exit 1
     fi
 
-    find_uv
+    install_uv
 
-    if [ -z "$UV" ]; then
-        install_uv || echo "$0: uv unavailable on this platform, using pip" >&2
-        find_uv
-    fi
-
-    if [ -n "$UV" ]; then
+    if command -v uv > /dev/null 2>&1; then
         uv_install "$@"
     else
+        echo "$0: can't install uv, using pip" >&2
         pip_install "$@"
     fi
 }

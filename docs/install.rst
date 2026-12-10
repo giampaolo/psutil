@@ -87,7 +87,7 @@ Windows
 
       winget install --exact --id ezwinports.make
 
-- Close and reopen Git Bash, then follow :ref:`build_and_install`.
+- Close and reopen Git Bash, then follow :ref:`build_from_git`.
 
 macOS
 ^^^^^
@@ -132,7 +132,7 @@ Solaris
     pkg install developer/gcc
 
 If ``cc`` is unavailable, set ``CC=gcc`` when running the commands in
-:ref:`build_and_install`.
+:ref:`build_from_git`.
 
 AIX
 ^^^
@@ -140,20 +140,20 @@ AIX
 ``install-sysdeps.sh`` has no AIX branch. Install a C compiler and the Python
 development headers from the `AIX Toolbox`_.
 
-.. _build_and_install:
+.. _build_from_git:
 
-Build and install
------------------
+Build from Git
+--------------
 
-To build and install psutil from a Git checkout:
+To build psutil from a Git checkout:
 
 .. code-block:: bash
 
     git clone https://github.com/giampaolo/psutil.git
     cd psutil
     make install-sysdeps
+    make venv
     make build
-    make install
 
 .. note::
 

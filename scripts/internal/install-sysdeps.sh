@@ -61,7 +61,7 @@ install_build_deps() {
         $SUDO apk add --no-interactive python3-dev gcc musl-dev linux-headers
     # FreeBSD
     elif [ "$FREEBSD" ]; then
-        $SUDO pkg install -y python3 # no gcc: base cc is clang, and that's what python uses
+        $SUDO pkg install -y python3 gmake # no gcc: base cc is clang, and that's what python uses
     # NetBSD
     elif [ "$NETBSD" ]; then
         PKGIN=/usr/pkg/bin/pkgin
@@ -70,13 +70,13 @@ install_build_deps() {
             $SUDO env PKG_PATH="$PKG_PATH" /usr/sbin/pkg_add -v pkgin
         fi
         $SUDO "$PKGIN" update
-        $SUDO "$PKGIN" -y install 'python314-*' # no gcc12: base gcc compiles psutil just fine
+        $SUDO "$PKGIN" -y install 'python314-*' gmake # no gcc12: base gcc compiles psutil just fine
         if [ ! -e /usr/pkg/bin/python3 ]; then
             $SUDO ln -s /usr/pkg/bin/python3.14 /usr/pkg/bin/python3
         fi
     # OpenBSD
     elif [ "$OPENBSD" ]; then
-        $SUDO pkg_add python%3 # there's no "python3" package, and no gcc: base cc is clang
+        $SUDO pkg_add python%3 gmake # there's no "python3" package, and no gcc: base cc is clang
     # SunOS
     elif [ "$SUNOS" ]; then
         $SUDO pkg install developer/gcc

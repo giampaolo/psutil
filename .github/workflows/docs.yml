@@ -53,10 +53,10 @@ jobs:
 
       - name: Install dependencies
         run: |
+          make venv
           make install-pydeps-docs
           make install-pydeps-lint
           make install-pydeps-test
-          pip install .                   # codeautolink imports psutil
 
       - name: Lint rst
         run: make lint-rst
@@ -107,8 +107,8 @@ jobs:
           python-version: 3.x
       - name: Install dependencies
         run: |
+          make venv
           make install-pydeps-test
-          make install-pydeps-docs
 
       - name: Wait for the live site to serve this commit
         # deploy-pages reports "live" before the CDN edge catches up,

@@ -26,23 +26,23 @@ Build, setup and test
 
   .. code-block:: bash
 
-     make install-pydeps-dev    # python development deps (linters, etc)
+     make venv                  # create the virtualenv in .venv
+     make install-pydeps        # all python deps (linters, tests, docs)
      make build                 # compile the C extension in place
      make test
 
 - ``make`` (via the :src:`Makefile`) is used for building, testing and general
-  development tasks, including on Windows (see below):
+  development tasks, including on Windows (see below). It requires GNU make,
+  which on BSD is ``gmake``:
 
   .. code-block:: bash
 
      make clean
-     make test
      make test-parallel
      make test-memleaks
      make coverage
      make lint-all
      make fix-all
-     make uninstall
      make help
 
 - To run a specific test:
@@ -51,33 +51,26 @@ Build, setup and test
 
      make test ARGS=tests/test_system.py
 
-- ``make build`` compiles the extension in place, so you can import psutil
-  straight from the repo. No need to install it.
+- ``make`` targets run Python from a virtualenv (``.venv`` in the root
+  directory), which ``make venv`` creates. There's no need to activate it.
 
-- Don't use ``sudo``, except for the ``install-sysdeps-*`` targets, which
-  invoke it themselves when needed.
-
-- To target a specific Python version, pass ``PYTHON`` to every step, so that
-  the extension is built by the same interpreter that runs the tests:
+- To target a specific Python version pass ``PYTHON`` when the virtualenv is
+  created. In order to switch to another version remove ``.venv`` first:
 
   .. code-block:: bash
 
-     make install-pydeps-dev PYTHON=python3.13
-     make build PYTHON=python3.13
-     make test PYTHON=python3.13
+     rm -rf .venv
+     make venv PYTHON=python3.13
+     make install-pydeps
+     make build
+     make test
 
 Windows
 -------
 
 - The recommended way to develop on Windows is to use ``make``.
 - For the build tools, Git Bash and GNU Make setup see :ref:`install_windows`.
-- Once inside a Git Bash shell, run:
-
-  .. code-block:: bash
-
-     make install-pydeps-dev
-     make build
-     make test-parallel
+- Once inside a Git Bash shell, the steps are the same as above.
 
 .. _devguide_debug_mode:
 
@@ -200,7 +193,8 @@ Documentation
 
   .. code-block:: bash
 
-     make install-pydeps-docs
+     make venv
+     make install-pydeps
      cd docs/
      make html
 
