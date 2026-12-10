@@ -77,14 +77,7 @@ Windows
 
 - The recommended way to develop on Windows is to use ``make``.
 - For the build tools, Git Bash and GNU Make setup see :ref:`install_windows`.
-- Once inside a Git Bash shell, run:
-
-  .. code-block:: bash
-
-     make venv
-     make install-pydeps
-     make build
-     make test-parallel
+- Once inside a Git Bash shell, the steps are the same as above.
 
 .. _devguide_debug_mode:
 
