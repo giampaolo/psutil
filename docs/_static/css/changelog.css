@@ -28,7 +28,21 @@
 }
 
 .cl-label-cve {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid var(--label-cve-border, var(--label-cve-bg));
+    border-radius: 999px;
+    background: var(--label-cve-bg);
     color: var(--label-cve-text);
+    line-height: 1.6;
+}
+
+@media print {
+    .cl-label-cve {
+        background: none !important;
+        color: #000 !important;
+        border-color: #666 !important;
+    }
 }
 
 /* Version headings: "7.2.2 — 2026-01-28" with the date muted. */

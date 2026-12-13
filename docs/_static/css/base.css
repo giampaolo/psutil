@@ -122,7 +122,8 @@
     --label-build-fail-text: #933e06;
     --label-memleak-text: #7d5e00;
     --label-breaking-text: #5c3fa3;
-    --label-cve-text: #1f2328;
+    --label-cve-bg: #1f2328;
+    --label-cve-text: #ffffff;
 
     /* ================================================================== */
     /* Fonts                                                              */
@@ -255,7 +256,9 @@
     --label-build-fail-text: #f79f64;
     --label-memleak-text: #e5b833;
     --label-breaking-text: #cbb9f7;
+    --label-cve-bg: #000000;
     --label-cve-text: #f0f0f0;
+    --label-cve-border: rgba(255, 255, 255, 0.35);
 }
 
 /* ====================================================================== */
