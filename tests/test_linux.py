@@ -2300,6 +2300,25 @@ class TestProcessThreads(LinuxTestCase):
             with pytest.raises(psutil.AccessDenied):
                 psutil.Process().threads()
 
+    def test_threads_name_with_paren(self):
+        # A thread can set a name containing ')' and
+        # /proc/{pid}/task/{tid}/stat quotes it as-is, so the fields
+        # after the name have to be located via the last ')'.
+        fields = ["0"] * 52
+        fields[1] = "() a b c)"  # name == ") a b c"
+        fields[2] = "S"  # status
+        fields[13] = "1000"  # utime
+        fields[14] = "500"  # stime
+        content = " ".join(fields).encode()
+        task = f"/proc/{os.getpid()}/task*"
+        with mock_open_content({task: content}) as m:
+            threads = psutil.Process().threads()
+            assert m.called
+        assert threads
+        for t in threads:
+            assert t.user_time == 1000 / CLOCK_TICKS
+            assert t.system_time == 500 / CLOCK_TICKS
+
     @retry_on_failure
     @isolated
     def test_issue_687(self):
