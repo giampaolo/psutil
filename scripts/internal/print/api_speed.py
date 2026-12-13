@@ -109,7 +109,7 @@ def timecall(title, fun, *args, **kw):
     print(f"{title:<50}", end="")
     sys.stdout.flush()
     t = timer()
-    for n in range(TIMES):
+    for n in range(TIMES):  # noqa: B007
         try:
             fun(*args, **kw)
         except psutil.AccessDenied:

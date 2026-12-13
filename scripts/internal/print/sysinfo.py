@@ -111,13 +111,13 @@ def main():
         f"{loadavg[0]:.1f}%, {loadavg[1]:.1f}%, {loadavg[2]:.1f}%"
     )
     mem = psutil.memory_physical()
-    info['memory'] = "{}%%, used={}, total={}".format(
+    info['memory'] = "{}%, used={}, total={}".format(
         int(mem.percent),
         bytes2human(mem.used),
         bytes2human(mem.total),
     )
     swap = psutil.memory_swap()
-    info['swap'] = "{}%%, used={}, total={}".format(
+    info['swap'] = "{}%, used={}, total={}".format(
         int(swap.percent),
         bytes2human(swap.used),
         bytes2human(swap.total),

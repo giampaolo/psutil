@@ -90,7 +90,7 @@ class TestExampleScripts(ScriptsTestCase):
 
     @skipif(not POSIX, reason="POSIX only")
     def test_executable(self):
-        for root, dirs, files in os.walk(SCRIPTS_DIR):
+        for root, _, files in os.walk(SCRIPTS_DIR):
             for file in files:
                 if file.endswith('.py'):
                     path = os.path.join(root, file)
@@ -195,7 +195,7 @@ class TestInternalScripts(ScriptsTestCase):
 
     @staticmethod
     def walk():
-        for root, dirs, files in os.walk(INTERNAL_SCRIPTS_DIR):
+        for root, _, files in os.walk(INTERNAL_SCRIPTS_DIR):
             for file in files:
                 if file.endswith(".py"):
                     yield os.path.join(root, file)

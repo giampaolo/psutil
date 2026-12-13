@@ -77,7 +77,7 @@ class TestProcessIter(PsutilTestCase):
 
     def test_emulate_nsp(self):
         list(psutil.process_iter())  # populate cache
-        for x in range(2):
+        for _ in range(2):
             with mock.patch(
                 'psutil.Process.as_dict',
                 side_effect=psutil.NoSuchProcess(os.getpid()),
@@ -87,7 +87,7 @@ class TestProcessIter(PsutilTestCase):
 
     def test_emulate_access_denied(self):
         list(psutil.process_iter())  # populate cache
-        for x in range(2):
+        for _ in range(2):
             with mock.patch(
                 'psutil.Process.as_dict',
                 side_effect=psutil.AccessDenied(os.getpid()),
@@ -127,8 +127,7 @@ class TestProcessIter(PsutilTestCase):
     def test_deprecated_prefetch_empty_attrs(self):
         # attrs=[] should prefetch all methods.
         with pytest.warns(DeprecationWarning):
-            for p in psutil.process_iter(attrs=[]):
-                break
+            p = next(psutil.process_iter(attrs=[]))
         assert p.snapshot.as_dict().keys() == psutil.Process.attrs
 
     def test_deprecated_info(self):
