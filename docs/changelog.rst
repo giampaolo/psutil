@@ -504,8 +504,9 @@ Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
   the local buffer. The host value can come from an unprivileged source.
 - :gh:`3070`, :label:`critical`: :func:`net_if_addrs` freed an uninitialized
   pointer if ``getifaddrs()`` failed.
-- :gh:`3075`, [SunOS], :label:`critical`: :meth:`Process.memory_maps` could
-  read past the end of a heap buffer if reading ``/proc/[pid]/xmap`` failed.
+- :gh:`3075`, [SunOS], :label:`cve`, :label:`critical`:
+  :meth:`Process.memory_maps` could read past the end of a heap buffer if
+  reading ``/proc/[pid]/xmap`` failed.
 - :gh:`2789`, [AIX], :label:`build-fail`: compilation failed because of a typo.
 - :gh:`2858`, [SunOS], :label:`memleak`: :func:`disk_io_counters` leaked the
   result dict when ``kstat_read()`` failed.
