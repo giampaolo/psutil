@@ -136,25 +136,18 @@ remote_script() {
     cat << 'EOF'
 set -e
 
-if [ ! -d .venv ]; then
-    echo ">>> creating .venv with $PYTHON"
-    # Debian ships ensurepip in a separate python3-venv package which
-    # the farm machines don't always have. install-pydeps.sh bootstraps
-    # pip over the network anyway, so a venv without it will do.
-    "$PYTHON" -m venv .venv || {
-        rm -rf .venv
-        "$PYTHON" -m venv --without-pip .venv
-    }
+# the Makefile needs GNU make
+if command -v gmake > /dev/null 2>&1; then
+    make() { gmake "$@"; }
 fi
 
+echo ">>> make venv"
+make venv GROUP=test PYTHON="$PYTHON"
 . .venv/bin/activate
 
 uname -srm
 python -VV
 python -c 'import os, platform, struct, sys; print("libc=%s%s | %s-endian | %d bit | page=%dK" % (platform.libc_ver()[0] or "?", platform.libc_ver()[1], sys.byteorder, struct.calcsize("P") * 8, os.sysconf("SC_PAGE_SIZE") // 1024))'
-
-echo ">>> make install-pydeps-test"
-make install-pydeps-test
 
 echo ">>> make build"
 make build

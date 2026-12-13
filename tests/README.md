@@ -3,7 +3,7 @@
 Install deps (e.g. pytest):
 
 ```bash
-make install-pydeps-test
+make venv
 ```
 
 Some tests shell out to CLI tools (`ps`, `ifconfig`, ...). On UNIX install them

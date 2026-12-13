@@ -45,12 +45,18 @@ jobs:
         with:
           release: "14.3"
           usesh: true
-          run: |
-            make ci-install
-            pw useradd -n tester -m
+          run: &run_tests |
+            ./scripts/internal/install-sysdeps.sh  # need gmake first
+            gmake venv GROUP=test
+            gmake print-sysinfo
+            if command -v pw > /dev/null; then
+                pw useradd -n tester -m  # FreeBSD
+            else
+                useradd -m tester
+            fi
             chown -R tester .
-            su tester -c "cd $(pwd) && LOGNAME=tester make test-parallel"
-            su tester -c "cd $(pwd) && LOGNAME=tester make test-memleaks-parallel"
+            su tester -c "cd $(pwd) && LOGNAME=tester gmake test-parallel"
+            su tester -c "cd $(pwd) && LOGNAME=tester gmake test-memleaks-parallel"
 
   openbsd:
     # if: false
@@ -63,12 +69,7 @@ jobs:
         uses: vmactions/openbsd-vm@v1
         with:
           usesh: true
-          run: |
-            make ci-install
-            useradd -m tester
-            chown -R tester .
-            su tester -c "cd $(pwd) && make test-parallel"
-            su tester -c "cd $(pwd) && make test-memleaks-parallel"
+          run: *run_tests
 
   netbsd:
     # if: false
@@ -81,9 +82,4 @@ jobs:
         uses: vmactions/netbsd-vm@v1
         with:
           usesh: true
-          run: |
-            make ci-install
-            useradd -m tester
-            chown -R tester .
-            su tester -c "cd $(pwd) && make test-parallel"
-            su tester -c "cd $(pwd) && make test-memleaks-parallel"
+          run: *run_tests

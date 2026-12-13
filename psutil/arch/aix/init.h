@@ -10,9 +10,9 @@
 #include <sys/core.h>
 
 #define PROCINFO_INCR (256)
-#define PROCSIZE (sizeof(struct procentry64))
-#define FDSINFOSIZE (sizeof(struct fdsinfo64))
-#define KMEM "/dev/kmem"
+#define PROCSIZE      (sizeof(struct procentry64))
+#define FDSINFOSIZE   (sizeof(struct fdsinfo64))
+#define KMEM          "/dev/kmem"
 
 typedef u_longlong_t KA_T;
 
@@ -22,6 +22,8 @@ PyObject *psutil_boot_time(PyObject *self, PyObject *args);
 PyObject *psutil_cpu_stats(PyObject *self, PyObject *args);
 PyObject *psutil_disk_io_counters(PyObject *self, PyObject *args);
 PyObject *psutil_disk_partitions(PyObject *self, PyObject *args);
+PyObject *psutil_memory_physical(PyObject *self, PyObject *args);
+PyObject *psutil_memory_swap(PyObject *self, PyObject *args);
 PyObject *psutil_net_connections(PyObject *self, PyObject *args);
 PyObject *psutil_net_if_stats(PyObject *self, PyObject *args);
 PyObject *psutil_net_io_counters(PyObject *self, PyObject *args);
@@ -34,6 +36,5 @@ PyObject *psutil_proc_io_counters(PyObject *self, PyObject *args);
 PyObject *psutil_proc_name(PyObject *self, PyObject *args);
 PyObject *psutil_proc_num_ctx_switches(PyObject *self, PyObject *args);
 PyObject *psutil_proc_oneshot(PyObject *self, PyObject *args);
+PyObject *psutil_proc_page_faults(PyObject *self, PyObject *args);
 PyObject *psutil_proc_threads(PyObject *self, PyObject *args);
-PyObject *psutil_swap_mem(PyObject *self, PyObject *args);
-PyObject *psutil_virtual_mem(PyObject *self, PyObject *args);

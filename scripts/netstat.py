@@ -48,7 +48,7 @@ def main():
     print(header)
     proc_names = {}
     for p in psutil.process_iter(['pid', 'name']):
-        proc_names[p.pid] = p.name()
+        proc_names[p.snapshot.pid] = p.snapshot.name
     for c in psutil.net_connections(kind='inet'):
         laddr = f"{c.laddr[0]}:{c.laddr[1]}"
         raddr = ""
@@ -56,7 +56,7 @@ def main():
             raddr = f"{c.raddr[0]}:{c.raddr[1]}"
         name = proc_names.get(c.pid, '?') or ''
         line = templ.format(
-            proto_map[(c.family, c.type)],
+            proto_map[c.family, c.type],
             laddr,
             raddr or AD,
             c.status,

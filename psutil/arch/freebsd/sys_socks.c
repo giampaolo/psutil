@@ -21,13 +21,13 @@
 #include <netinet/ip.h>
 #include <netinet/in_pcb.h>
 #include <netinet/tcp_var.h>  // for struct xtcpcb
-#include <arpa/inet.h>  // for inet_ntop()
+#include <arpa/inet.h>        // for inet_ntop()
 
 #include "../../arch/all/init.h"
 
 
 static int
-psutil_populate_xfiles(struct xfile **psutil_xfiles, int *psutil_nxfiles) {
+populate_xfiles(struct xfile **psutil_xfiles, int *psutil_nxfiles) {
     struct xfile *new_psutil_xfiles;
     size_t len = sizeof(struct xfile);
 
@@ -54,7 +54,7 @@ psutil_populate_xfiles(struct xfile **psutil_xfiles, int *psutil_nxfiles) {
 
 
 static struct xfile *
-psutil_get_file_from_sock(
+get_file_from_sock(
     kvaddr_t sock, struct xfile *psutil_xfiles, int psutil_nxfiles
 ) {
     struct xfile *xf;
@@ -71,7 +71,7 @@ psutil_get_file_from_sock(
 // Reference:
 // https://github.com/freebsd/freebsd/blob/master/usr.bin/sockstat/sockstat.c
 static int
-psutil_gather_inet(
+gather_inet(
     int proto,
     const psutil_conn_filters *filters,
     PyObject *py_retlist,
@@ -183,9 +183,7 @@ psutil_gather_inet(
 
         char lip[INET6_ADDRSTRLEN], rip[INET6_ADDRSTRLEN];
 
-        xf = psutil_get_file_from_sock(
-            so->xso_so, psutil_xfiles, psutil_nxfiles
-        );
+        xf = get_file_from_sock(so->xso_so, psutil_xfiles, psutil_nxfiles);
         if (xf == NULL)
             continue;
         lport = ntohs(inp->inp_lport);
@@ -216,11 +214,11 @@ psutil_gather_inet(
                 py_retlist,
                 "iiiNNi" _Py_PARSE_PID,
                 xf->xf_fd,  // fd
-                family,  // family
-                type,  // type
-                py_laddr,  // laddr
-                py_raddr,  // raddr
-                status,  // status
+                family,     // family
+                type,       // type
+                py_laddr,   // laddr
+                py_raddr,   // raddr
+                status,     // status
                 xf->xf_pid  // pid
             ))
         {
@@ -242,7 +240,7 @@ error:
 
 
 static int
-psutil_gather_unix(
+gather_unix(
     int proto,
     PyObject *py_retlist,
     struct xfile *psutil_xfiles,
@@ -251,7 +249,6 @@ psutil_gather_unix(
     struct xunpgen *xug, *exug;
     struct xunpcb *xup;
     const char *varname = NULL;
-    const char *protoname = NULL;
     size_t len;
     size_t bufsize;
     void *buf;
@@ -264,11 +261,9 @@ psutil_gather_unix(
     switch (proto) {
         case SOCK_STREAM:
             varname = "net.local.stream.pcblist";
-            protoname = "stream";
             break;
         case SOCK_DGRAM:
             varname = "net.local.dgram.pcblist";
-            protoname = "dgram";
             break;
     }
 
@@ -310,7 +305,7 @@ psutil_gather_unix(
         if (xup->xu_len != sizeof *xup)
             goto error;
 
-        xf = psutil_get_file_from_sock(
+        xf = get_file_from_sock(
             xup->xu_socket.xso_so, psutil_xfiles, psutil_nxfiles
         );
         if (xf == NULL)
@@ -331,13 +326,13 @@ psutil_gather_unix(
         if (!pylist_append_fmt(
                 py_retlist,
                 "(iiiOsii)",
-                xf->xf_fd,  // fd
-                AF_UNIX,  // family
-                proto,  // type
-                py_lpath,  // lpath
-                "",  // rath
+                xf->xf_fd,         // fd
+                AF_UNIX,           // family
+                proto,             // type
+                py_lpath,          // lpath
+                "",                // rath
                 PSUTIL_CONN_NONE,  // status
-                xf->xf_pid  // pid
+                xf->xf_pid         // pid
             ))
         {
             goto error;
@@ -379,12 +374,12 @@ psutil_net_connections(PyObject *self, PyObject *args) {
         goto error;
     }
 
-    if (psutil_populate_xfiles(&psutil_xfiles, &psutil_nxfiles) != 0)
+    if (populate_xfiles(&psutil_xfiles, &psutil_nxfiles) != 0)
         goto error_free_psutil_xfiles;
 
     // TCP
     if (filters.tcp) {
-        if (psutil_gather_inet(
+        if (gather_inet(
                 IPPROTO_TCP,
                 &filters,
                 py_retlist,
@@ -398,7 +393,7 @@ psutil_net_connections(PyObject *self, PyObject *args) {
     }
     // UDP
     if (filters.udp) {
-        if (psutil_gather_inet(
+        if (gather_inet(
                 IPPROTO_UDP,
                 &filters,
                 py_retlist,
@@ -412,14 +407,10 @@ psutil_net_connections(PyObject *self, PyObject *args) {
     }
     // UNIX
     if (filters.unix_) {
-        if (psutil_gather_unix(
-                SOCK_STREAM, py_retlist, psutil_xfiles, psutil_nxfiles
-            )
+        if (gather_unix(SOCK_STREAM, py_retlist, psutil_xfiles, psutil_nxfiles)
             != 0)
             goto error_free_psutil_xfiles;
-        if (psutil_gather_unix(
-                SOCK_DGRAM, py_retlist, psutil_xfiles, psutil_nxfiles
-            )
+        if (gather_unix(SOCK_DGRAM, py_retlist, psutil_xfiles, psutil_nxfiles)
             != 0)
             goto error_free_psutil_xfiles;
     }

@@ -25,6 +25,7 @@ import contextlib
 import datetime
 import functools
 import os
+import reprlib
 import signal
 import socket
 import subprocess
@@ -48,7 +49,6 @@ from ._common import LINUX
 from ._common import MACOS
 from ._common import NETBSD
 from ._common import OPENBSD
-from ._common import OSX  # deprecated alias
 from ._common import POSIX
 from ._common import SUNOS
 from ._common import WINDOWS
@@ -103,12 +103,12 @@ if _TYPE_CHECKING:
     from ._ntuples import sdiskusage
     from ._ntuples import sfan
     from ._ntuples import shwtemp
+    from ._ntuples import smem
     from ._ntuples import snetio
     from ._ntuples import snicaddr
     from ._ntuples import snicstats
     from ._ntuples import sswap
     from ._ntuples import suser
-    from ._ntuples import svmem
     from ._pswindows import WindowsService
 
     # _export_enum() puts these in the module namespace at run time.
@@ -122,6 +122,7 @@ if _TYPE_CHECKING:
     STATUS_STOPPED: ProcessStatus
     STATUS_SUSPENDED: ProcessStatus
     STATUS_TRACING_STOP: ProcessStatus
+    STATUS_UNKNOWN: ProcessStatus
     STATUS_WAITING: ProcessStatus
     STATUS_WAKE_KILL: ProcessStatus
     STATUS_WAKING: ProcessStatus
@@ -185,14 +186,9 @@ if _TYPE_CHECKING:
     RLIMIT_SIGPENDING: ProcessRlimit  # Linux
     RLIMIT_STACK: ProcessRlimit  # Linux, FreeBSD
     RLIMIT_SWAP: ProcessRlimit  # FreeBSD
-    RLIM_INFINITY: ProcessRlimit  # Linux, FreeBSD
 
 
 if LINUX:
-    # This is public API and it will be retrieved from _pslinux.py
-    # via sys.modules.
-    PROCFS_PATH = "/proc"
-
     from . import _pslinux as _psplatform
     from ._enums import ProcessIOPriority
     from ._enums import ProcessRlimit
@@ -214,16 +210,8 @@ elif BSD:
 elif SUNOS:
     from . import _pssunos as _psplatform
 
-    # This is public writable API which is read from _pslinux.py and
-    # _pssunos.py via sys.modules.
-    PROCFS_PATH = "/proc"
-
 elif AIX:
     from . import _psaix as _psplatform
-
-    # This is public API and it will be retrieved from _pslinux.py
-    # via sys.modules.
-    PROCFS_PATH = "/proc"
 
 else:  # pragma: no cover
     msg = f"platform {sys.platform} is not supported"
@@ -242,15 +230,16 @@ __all__ = [
 
     "AF_LINK",
 
-    "BSD", "FREEBSD", "LINUX", "NETBSD", "OPENBSD", "MACOS", "OSX", "POSIX",
+    "BSD", "FREEBSD", "LINUX", "NETBSD", "OPENBSD", "MACOS", "POSIX",
     "SUNOS", "WINDOWS", "AIX",
 
     # classes
-    "Process", "Popen",
+    "Process", "ProcessSnapshot", "Popen",
 
     # functions
     "pid_exists", "pids", "process_iter", "wait_procs",             # proc
-    "virtual_memory", "swap_memory",                                # memory
+    "memory_physical", "memory_swap",                               # memory
+    "virtual_memory", "swap_memory",
     "cpu_times", "cpu_percent", "cpu_times_percent", "cpu_count",   # cpu
     "cpu_stats", "getloadavg",  # "cpu_freq",
     "net_io_counters", "net_connections", "net_if_addrs",           # network
@@ -283,9 +272,16 @@ if LINUX or WINDOWS:
 if WINDOWS:
     _export_enum(ProcessPriority)
 if LINUX or FREEBSD:
+    import resource
+
     _export_enum(ProcessRlimit)
+    RLIM_INFINITY = resource.RLIM_INFINITY
+    __all__.append("RLIM_INFINITY")
+
 if LINUX or SUNOS or AIX:
-    __all__.append("PROCFS_PATH")
+    PROCFS_PATH = "/proc"
+    __all__.extend(["PROCFS_PATH", "set_procfs_path"])
+
 
 del _globals, _export_enum
 
@@ -368,26 +364,118 @@ def _check_conn_kind(kind):
 # =====================================================================
 
 
-def _use_prefetch(method):
-    """Decorator returning cached values from `process_iter(attrs=...)`.
+class ProcessSnapshot:
+    """A read-only view of the process attributes collected by
+    `process_iter(attrs=...)`, available as `Process.snapshot`.
 
-    When `process_iter()` is called with an *attrs* argument, it
-    pre-fetches the requested attributes via `as_dict()` and stores
-    them in `Process._prefetch`.  This decorator makes the decorated
-    method return the cached value (if present) instead of issuing
-    a new system call.
+    Each requested attribute holds the value returned by its
+    corresponding `Process` method during the scan. `as_dict()`
+    returns them as a dict.
     """
 
-    @functools.wraps(method)
-    def wrapper(self, *args, **kwargs):
-        if not args and not kwargs:
-            try:
-                return self._prefetch[method.__name__]
-            except KeyError:
-                pass
-        return method(self, *args, **kwargs)
+    cmdline: list[str]
+    cpu_affinity: list[int]
+    cpu_num: int
+    cpu_percent: float
+    cpu_times: pcputimes
+    create_time: float
+    ctx_switches: pctxsw
+    cwd: str
+    environ: dict[str, str]
+    exe: str
+    gids: pgids
+    io_counters: pio
+    ionice: pionice
+    memory_extras: pmem_extras
+    memory_footprint: pfootprint
+    memory_info: pmem
+    memory_maps: list[pmmap_grouped] | list[pmmap_ext]
+    memory_percent: float
+    name: str
+    net_connections: list[pconn]
+    nice: int
+    num_fds: int
+    num_handles: int
+    num_threads: int
+    open_files: list[popenfile]
+    page_faults: ppagefaults
+    pid: int
+    ppid: int
+    status: ProcessStatus
+    terminal: str | None
+    threads: list[pthread]
+    uids: puids
+    username: str
 
-    return wrapper
+    def __init__(self, data):
+        # Copied so the caller can't change the snapshot by updating
+        # the passed dict.
+        object.__setattr__(self, "__dict__", dict(data))
+
+    def __getattr__(self, name):
+        # called only when regular attribute lookup fails
+        if name in Process.attrs:
+            msg = f"{name!r} was not requested in process_iter(attrs=...)"
+        else:
+            msg = f"{name!r} is not a valid Process attribute"
+        raise AttributeError(msg)
+
+    def __setattr__(self, name, value):
+        msg = f"{self.__class__.__name__} is read-only"
+        raise AttributeError(msg)
+
+    def __delattr__(self, name):
+        msg = f"{self.__class__.__name__} is read-only"
+        raise AttributeError(msg)
+
+    def __eq__(self, other):
+        if not isinstance(other, ProcessSnapshot):
+            return NotImplemented
+        return self.__dict__ == other.__dict__
+
+    # unhashable: values can be lists or dicts
+    __hash__ = None
+
+    def __bool__(self):
+        return bool(self.__dict__)
+
+    def __repr__(self):
+        # Truncate long values (memory_maps, environ, ...).
+        class SnapshotRepr(reprlib.Repr):
+            def repr_instance(self, x, level):
+                # reprlib dispatches on the type name, so namedtuples
+                # end up in this fallback and get cut mid-string. Print
+                # them field by field instead.
+                if isinstance(x, tuple) and hasattr(x, "_fields"):
+                    # depth limit, as reprlib does for tuples. Literal
+                    # "..." because Repr.fillvalue only exists in 3.11+.
+                    if level <= 0 and x:
+                        return f"{type(x).__name__}(...)"
+                    fields = x._fields[: self.maxtuple]
+                    s = ", ".join(
+                        f"{f}={self.repr1(getattr(x, f), level - 1)}"
+                        for f in fields
+                    )
+                    if len(x._fields) > self.maxtuple:
+                        s += ", ..."
+                    return f"{type(x).__name__}({s})"
+                return super().repr_instance(x, level)
+
+        r = SnapshotRepr()
+        r.maxlist = r.maxtuple = 4
+        r.maxdict = 3
+        r.maxstring = r.maxother = 60
+        # as_dict() order is not deterministic
+        d = self.__dict__
+        first = ("pid", "name", "status")
+        keys = [k for k in first if k in d]
+        keys.extend(sorted(k for k in d if k not in first))
+        items = [f"{k}={r.repr(d[k])}" for k in keys]
+        return f"{self.__class__.__name__}({', '.join(items)})"
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return a dict representation of the snapshot."""
+        return dict(self.__dict__)
 
 
 class Process:
@@ -426,6 +514,9 @@ class Process:
                 raise NoSuchProcess(pid, msg=msg) from err
 
         self._pid = pid
+        # None would be better, but then type checkers (pyright) go crazy.
+        self._snapshot = ProcessSnapshot({})
+        self._info = _SENTINEL
         self._name = None
         self._exe = None
         self._create_time = None
@@ -441,8 +532,6 @@ class Process:
         self._last_sys_cpu_times = None
         self._last_proc_cpu_times = None
         self._exitcode = _SENTINEL
-        self._prefetch = {}
-        self._ad_value = _SENTINEL
         self._ident = (self.pid, None)
         try:
             self._ident = self._get_ident()
@@ -460,12 +549,6 @@ class Process:
                 msg = "process PID not found"
                 raise NoSuchProcess(pid, msg=msg) from None
             self._gone = True
-
-    def _is_ad_value(self, value):
-        """Whether `value` is the `ad_value` that process_iter(attrs=...)
-        stored in place of a getter which raised AccessDenied.
-        """
-        return self._ad_value is not _SENTINEL and value is self._ad_value
 
     def _get_ident(self):
         """Return a `(pid, uid)` tuple which is supposed to identify a
@@ -501,7 +584,7 @@ class Process:
             # https://github.com/giampaolo/psutil/issues/2366#issuecomment-2381646555
             self._create_time = self._proc.create_time(fast_only=True)
             return (self.pid, self._create_time)
-        elif LINUX or NETBSD or OSX:
+        elif LINUX or NETBSD or MACOS:
             # Use 'monotonic' process starttime since boot to form unique
             # process identity, since it is stable over changes to system
             # time.
@@ -565,9 +648,6 @@ class Process:
             return NotImplemented
         return self._cmp_idents(self._ident, other._ident) != "different"
 
-    def __ne__(self, other):
-        return not self == other
-
     def __hash__(self):
         # PID only: __eq__ can match idents with different ctimes, and
         # equal objects must hash the same.
@@ -611,25 +691,41 @@ class Process:
             raise NoSuchProcess(self.pid, self._name, msg=msg)
 
     @property
-    def pid(self) -> int:
-        """The process PID."""
-        return self._pid
+    def snapshot(self) -> ProcessSnapshot:
+        """The attributes collected by `process_iter(attrs=...)` as a
+        read-only `ProcessSnapshot`, or an empty one.
+        """
+        return self._snapshot
 
     # DEPRECATED
     @property
-    def info(self) -> dict:
-        """Return pre-fetched `process_iter()` info dict.
+    def info(self) -> dict[str, Any]:
+        """The attributes collected by `process_iter(attrs=...)` as a
+        dict, or an empty dict.
 
-        Deprecated: use method calls instead (e.g. `p.name()`).
+        DEPRECATED in 8.0.0. Use `snapshot.as_dict()` instead.
         """
         msg = (
-            "Process.info is deprecated; use method calls instead"
-            " (e.g. p.name() instead of p.info['name'])"
+            "Process.info is deprecated; use Process.snapshot.as_dict()"
+            " instead"
         )
         warnings.warn(msg, DeprecationWarning, stacklevel=2)
-        # Return a copy to prevent the user from mutating the dict and
-        # corrupting the prefetch cache.
-        return self._prefetch.copy()
+        # cached so in-place edits stick, like the 7.x plain attribute
+        if self._info is _SENTINEL:
+            self._info = self._snapshot.as_dict()
+        return self._info
+
+    # DEPRECATED
+    @info.setter
+    def info(self, value: dict[str, Any]) -> None:
+        msg = "setting Process.info is deprecated"
+        warnings.warn(msg, DeprecationWarning, stacklevel=2)
+        self._info = value
+
+    @property
+    def pid(self) -> int:
+        """The process PID."""
+        return self._pid
 
     # --- utility methods
 
@@ -700,7 +796,7 @@ class Process:
         valid_names = self.attrs
         # Deprecated attrs: not returned by default but still accepted if
         # explicitly requested.
-        deprecated_names = {"memory_full_info"}
+        deprecated_names = {"memory_full_info", "num_ctx_switches"}
 
         if attrs is not None:
             if not isinstance(attrs, (list, tuple, set, frozenset)):
@@ -808,7 +904,6 @@ class Process:
 
     # --- actual API
 
-    @_use_prefetch
     @memoize_when_activated
     def ppid(self) -> int:
         """The process parent PID.
@@ -825,9 +920,10 @@ class Process:
             self._ppid = self._ppid or self._proc.ppid()
             return self._ppid
 
-    @_use_prefetch
     def name(self) -> str:
-        """The process name. The return value is cached after first call."""
+        """The process name.
+        On Windows the return value is cached after first call.
+        """
         # Process name is only cached on Windows as on POSIX it may
         # change, see:
         # https://github.com/giampaolo/psutil/issues/692
@@ -857,7 +953,6 @@ class Process:
         self._proc._name = name
         return name
 
-    @_use_prefetch
     def exe(self) -> str:
         """The process executable as an absolute path.
 
@@ -901,20 +996,17 @@ class Process:
                 self._exe = exe
         return self._exe
 
-    @_use_prefetch
     def cmdline(self) -> list[str]:
         """The command line this process has been called with."""
         return self._proc.cmdline()
 
-    @_use_prefetch
-    def status(self) -> ProcessStatus | str:
+    def status(self) -> ProcessStatus:
         """The process current status as a `STATUS_` constant."""
         try:
             return self._proc.status()
         except ZombieProcess:
             return ProcessStatus.STATUS_ZOMBIE
 
-    @_use_prefetch
     def username(self) -> str:
         """The name of the user that owns the process.
 
@@ -925,10 +1017,7 @@ class Process:
                 # might happen if python was installed from sources
                 msg = "requires pwd module shipped with standard python"
                 raise ImportError(msg)
-            uids = self.uids()
-            if self._is_ad_value(uids):
-                return uids
-            real_uid = uids.real
+            real_uid = self.uids().real
             try:
                 return pwd.getpwuid(real_uid).pw_name
             except KeyError:
@@ -937,7 +1026,6 @@ class Process:
         else:
             return self._proc.username()
 
-    @_use_prefetch
     def create_time(self) -> float:
         """The process creation time as a floating point number
         expressed in seconds since the epoch (seconds since January 1,
@@ -951,12 +1039,10 @@ class Process:
             self._create_time = self._proc.create_time()
         return self._create_time
 
-    @_use_prefetch
     def cwd(self) -> str:
         """Process current working directory as an absolute path."""
         return self._proc.cwd()
 
-    @_use_prefetch
     def nice(self, value: int | None = None) -> int | None:
         """Get or set process niceness (priority)."""
         if value is None:
@@ -967,7 +1053,6 @@ class Process:
 
     if POSIX:
 
-        @_use_prefetch
         @memoize_when_activated
         def uids(self) -> puids:
             """Return process UIDs as a `(real, effective, saved)`
@@ -975,21 +1060,18 @@ class Process:
             """
             return self._proc.uids()
 
-        @_use_prefetch
         def gids(self) -> pgids:
             """Return process GIDs as a `(real, effective, saved)`
             named tuple.
             """
             return self._proc.gids()
 
-        @_use_prefetch
         def terminal(self) -> str | None:
             """The terminal associated with this process, if any,
             else None.
             """
             return self._proc.terminal()
 
-        @_use_prefetch
         def num_fds(self) -> int:
             """Return the number of file descriptors opened by this
             process (POSIX only).
@@ -998,7 +1080,6 @@ class Process:
 
     if hasattr(_psplatform.Process, "io_counters"):
 
-        @_use_prefetch
         def io_counters(self) -> pio:
             """Return process I/O statistics (primarily read and
             written bytes).
@@ -1009,18 +1090,18 @@ class Process:
 
     if hasattr(_psplatform.Process, "ionice_get"):
 
-        @_use_prefetch
         def ionice(
             self, ioclass: int | None = None, value: int | None = None
-        ) -> pionice | ProcessIOPriority | None:
-            """Get or set process I/O niceness (priority).
+        ) -> pionice | None:
+            """Get or set process I/O niceness (priority). If called
+            with no arguments return a `(ioclass, value)` named tuple.
 
             On Linux *ioclass* is one of the `IOPRIO_CLASS_*` constants.
             *value* is a number which goes from 0 to 7. The higher the
             value, the lower the I/O priority of the process.
 
             On Windows only *ioclass* is used and it can be set to
-            one of the `IOPRIO_*` constants.
+            one of the `IOPRIO_*` constants. *value* is always 0.
 
             Availability: Linux, Windows
             """
@@ -1056,7 +1137,6 @@ class Process:
 
     if hasattr(_psplatform.Process, "cpu_affinity_get"):
 
-        @_use_prefetch
         def cpu_affinity(
             self, cpus: list[int] | None = None
         ) -> list[int] | None:
@@ -1082,7 +1162,6 @@ class Process:
     # Linux, FreeBSD, SunOS
     if hasattr(_psplatform.Process, "cpu_num"):
 
-        @_use_prefetch
         def cpu_num(self) -> int:
             """Return what CPU this process is currently running on.
 
@@ -1093,7 +1172,6 @@ class Process:
     # All platforms has it, but maybe not in the future.
     if hasattr(_psplatform.Process, "environ"):
 
-        @_use_prefetch
         def environ(self) -> dict[str, str]:
             """The environment variables of the process as a dict.
 
@@ -1104,7 +1182,6 @@ class Process:
 
     if WINDOWS:
 
-        @_use_prefetch
         def num_handles(self) -> int:
             """Return the number of handles opened by this process
 
@@ -1112,21 +1189,25 @@ class Process:
             """
             return self._proc.num_handles()
 
-    @_use_prefetch
-    def num_ctx_switches(self) -> pctxsw:
+    def ctx_switches(self) -> pctxsw:
         """Return the number of voluntary and involuntary context
         switches performed by this process.
         """
-        return self._proc.num_ctx_switches()
+        return self._proc.ctx_switches()
 
-    @_use_prefetch
+    # DEPRECATED
+    def num_ctx_switches(self) -> pctxsw:
+        """DEPRECATED in 8.0.0. Use `ctx_switches()` instead."""
+        msg = "num_ctx_switches() is deprecated; use ctx_switches() instead"
+        warnings.warn(msg, DeprecationWarning, stacklevel=2)
+        return self.ctx_switches()
+
     def num_threads(self) -> int:
         """Return the number of threads used by this process."""
         return self._proc.num_threads()
 
     if hasattr(_psplatform.Process, "threads"):
 
-        @_use_prefetch
         def threads(self) -> list[pthread]:
             """Return threads opened by process as a list of
             `(id, user_time, system_time)` named tuples.
@@ -1210,7 +1291,6 @@ class Process:
                         pass
         return ret
 
-    @_use_prefetch
     def cpu_percent(self, interval: float | None = None) -> float:
         """Return a float representing the current process CPU
         utilization as a percentage.
@@ -1304,7 +1384,6 @@ class Process:
             single_cpu_percent = overall_cpus_percent * num_cpus
             return round(single_cpu_percent, 1)
 
-    @_use_prefetch
     @memoize_when_activated
     def cpu_times(self) -> pcputimes:
         """Return a `(user, system, children_user, children_system)`
@@ -1318,7 +1397,6 @@ class Process:
         """
         return self._proc.cpu_times()
 
-    @_use_prefetch
     @memoize_when_activated
     def memory_info(self) -> pmem:
         """Return a named tuple with variable fields depending on the
@@ -1333,7 +1411,6 @@ class Process:
     # Linux, macOS, Windows
     if hasattr(_psplatform.Process, "memory_extras"):
 
-        @_use_prefetch
         def memory_extras(self) -> pmem_extras:
             """Return a named tuple with extra platform-specific memory
             metrics, complementing `memory_info()`.
@@ -1345,7 +1422,6 @@ class Process:
     # Linux, macOS, Windows
     if hasattr(_psplatform.Process, "memory_footprint"):
 
-        @_use_prefetch
         def memory_footprint(self) -> pfootprint:
             """Return a named tuple with USS and shared memory, and
             on Linux also PSS and swap.
@@ -1366,8 +1442,10 @@ class Process:
     # DEPRECATED
     def memory_full_info(self) -> pfullmem:
         """Return the same information as `memory_info()` plus
-        `memory_footprint()`'s `uss`, `pss` and `swap` fields in a
-        single named tuple.
+        `memory_footprint()`'s `uss` field, and on Linux also `pss`
+        and `swap`, in a single named tuple. On BSD, SunOS and AIX
+        no footprint field is added, so the result is just
+        `memory_info()`'s.
 
         DEPRECATED in 8.0.0. Use `memory_footprint()` instead.
         """
@@ -1376,17 +1454,16 @@ class Process:
         )
         warnings.warn(msg, DeprecationWarning, stacklevel=2)
         basic_mem = self.memory_info()
-        if self._is_ad_value(basic_mem):
-            return basic_mem
         if hasattr(self, "memory_footprint"):
             fp = self.memory_footprint()
-            if self._is_ad_value(fp):
-                return fp
             names = _ntp.pfullmem._fields[len(basic_mem) :]
-            return _ntp.pfullmem(*basic_mem, *[getattr(fp, x) for x in names])
-        return _ntp.pfullmem(*basic_mem)
+            ret = _ntp.pfullmem(*basic_mem, *[getattr(fp, x) for x in names])
+            if WINDOWS:
+                # keep the old field names working
+                ret._deprecated = basic_mem._deprecated
+            return ret
+        return basic_mem
 
-    @_use_prefetch
     def memory_percent(self, memtype: str = "rss") -> float:
         """Compare process memory to total physical system memory and
         calculate process memory utilization as a percentage.
@@ -1412,6 +1489,12 @@ class Process:
                 f" {tuple(valid_types)!r}"
             )
             raise ValueError(msg)
+        if memtype in {
+            "vms", "peak_vms", "swap", "swap_anon", "text", "data",
+            "stack", "virtual", "peak_virtual",
+        }:  # fmt: skip
+            msg = f"memtype {memtype!r} is not physical memory"
+            warnings.warn(msg, UserWarning, stacklevel=2)
 
         if memtype in _ntp.pmem._fields:
             fun = self.memory_info
@@ -1424,12 +1507,10 @@ class Process:
             fun = self.memory_footprint
 
         metrics = fun()
-        if self._is_ad_value(metrics):
-            return metrics
         value = getattr(metrics, memtype)
 
         # use cached value if available
-        total_phymem = _TOTAL_PHYMEM or virtual_memory().total
+        total_phymem = _TOTAL_PHYMEM or memory_physical().total
         if not total_phymem > 0:
             # we should never get here
             msg = (
@@ -1441,7 +1522,6 @@ class Process:
 
     if hasattr(_psplatform.Process, "memory_maps"):
 
-        @_use_prefetch
         def memory_maps(
             self, grouped: bool = True
         ) -> list[pmmap_grouped] | list[pmmap_ext]:
@@ -1470,7 +1550,6 @@ class Process:
             else:
                 return [_ntp.pmmap_ext(*x) for x in it]
 
-    @_use_prefetch
     def page_faults(self) -> ppagefaults:
         """Return the number of page faults for this process as a
         `(minor, major)` named tuple.
@@ -1489,7 +1568,6 @@ class Process:
         """
         return self._proc.page_faults()
 
-    @_use_prefetch
     def open_files(self) -> list[popenfile]:
         """Return files opened by process as a list of `(path, fd)`
         named tuples including the absolute file name and file
@@ -1500,7 +1578,6 @@ class Process:
         """
         return self._proc.open_files()
 
-    @_use_prefetch
     def net_connections(self, kind: str = "inet") -> list[pconn]:
         """Return socket connections opened by process as a list of
         `(fd, family, type, laddr, raddr, status)` named tuples.
@@ -1527,8 +1604,14 @@ class Process:
         _check_conn_kind(kind)
         return self._proc.net_connections(kind)
 
-    @_common.deprecated_method(replacement="net_connections")
+    # DEPRECATED
     def connections(self, kind="inet") -> list[pconn]:
+        """DEPRECATED in 6.0.0. Use `net_connections()` instead."""
+        msg = (
+            "connections() is deprecated and will be removed in psutil 9.0;"
+            " use net_connections() instead"
+        )
+        warnings.warn(msg, FutureWarning, stacklevel=2)
         return self.net_connections(kind=kind)
 
     # --- signals
@@ -1670,7 +1753,8 @@ Process.attrs = frozenset(
     x for x in dir(Process) if not x.startswith("_") and x not in
      {'send_signal', 'suspend', 'resume', 'terminate', 'kill', 'wait',
       'is_running', 'as_dict', 'parent', 'parents', 'children', 'rlimit',
-      'connections', 'memory_full_info', 'oneshot', 'info', 'attrs'}
+      'connections', 'memory_full_info', 'num_ctx_switches', 'oneshot',
+      'attrs', 'snapshot', 'info'}
 )
 # fmt: on
 
@@ -1681,7 +1765,7 @@ Process.attrs = frozenset(
 
 
 class Popen(Process):
-    """Same as `subprocess.Popen`, but in addition it provides all
+    r"""Same as `subprocess.Popen`, but in addition it provides all
     `Process` methods in a single class.
 
     For the following methods which are common to both classes, psutil
@@ -1696,16 +1780,15 @@ class Popen(Process):
 
       >>> import psutil
       >>> from subprocess import PIPE
-      >>> p = psutil.Popen(["python", "-c", "print 'hi'"], stdout=PIPE)
+      >>> p = psutil.Popen(["python3", "-c", "print('hi')"], stdout=PIPE)
       >>> p.name()
       'python3'
       >>> p.uids()
-      user(real=1000, effective=1000, saved=1000)
+      puids(real=1000, effective=1000, saved=1000)
       >>> p.username()
       'giampaolo'
       >>> p.communicate()
-      ('hi', None)
-      >>> p.terminate()
+      (b'hi\n', None)
       >>> p.wait(timeout=2)
       0
       >>>
@@ -1813,12 +1896,9 @@ def process_iter(
     `Process.as_dict()`.
 
     If *attrs* is specified, `Process.as_dict()` is called and the
-    results are cached, so that subsequent method calls (e.g.
-    `p.name()`) return cached values. Use `attrs=Process.attrs` to
-    retrieve all process info (slow).
-
-    If a method raises `AccessDenied` during pre-fetch, it will return
-    *ad_value* (default None) instead of raising.
+    result is made available as `Process.snapshot`, a read-only
+    `ProcessSnapshot` with one attribute per requested name. Use
+    `attrs=Process.attrs` to retrieve all process info (slow).
     """
     global _pmap
 
@@ -1831,7 +1911,7 @@ def process_iter(
         pmap.pop(pid, None)
 
     if attrs is not None:
-        if attrs == []:  # deprecated in 8.0.0
+        if attrs == []:  # DEPRECATED
             msg = (
                 "process_iter(attrs=[]) is deprecated; use "
                 "process_iter(attrs=Process.attrs) to retrieve all attributes"
@@ -1864,13 +1944,15 @@ def process_iter(
             try:
                 if proc is None:  # new process
                     proc = add(pid)
-                proc._prefetch = {}  # clear cache
-                proc._ad_value = _SENTINEL
+
                 if attrs is not None:
-                    proc._prefetch = proc.as_dict(
-                        attrs=attrs, ad_value=ad_value
-                    )
-                    proc._ad_value = ad_value
+                    data = proc.as_dict(attrs=attrs, ad_value=ad_value)
+                    proc._snapshot = ProcessSnapshot(data)
+                elif proc._snapshot:  # left over from a scan with attrs
+                    proc._snapshot = ProcessSnapshot({})
+
+                # invalidate the deprecated info cache on every scan
+                proc._info = _SENTINEL
                 yield proc
             except ZombieProcess:
                 if proc is not None:
@@ -1995,11 +2077,6 @@ def cpu_count(logical: bool = True) -> int | None:
     (e.g. hyper thread CPUs are excluded).
 
     Return None if undetermined.
-
-    The return value is cached after first call.
-    If desired cache can be cleared like this:
-
-    >>> psutil.cpu_count.cache_clear()
     """
     if logical:
         ret = _psplatform.cpu_count_logical()
@@ -2019,9 +2096,9 @@ def cpu_times(percpu: bool = False) -> scputimes | list[scputimes]:
     - `user`
     - `system`
     - `idle`
-    - `nice` (UNIX)
-    - `iowait` (Linux)
-    - `irq` (Linux, FreeBSD)
+    - `nice` (Linux, macOS, BSD)
+    - `iowait` (Linux, SunOS, AIX)
+    - `irq` (Linux, Windows, BSD)
     - `softirq` (Linux)
     - `steal` (Linux)
     - `guest` (Linux)
@@ -2200,8 +2277,8 @@ def cpu_times_percent(
     For instance, on Linux we'll get:
 
       >>> cpu_times_percent()
-      cpupercent(user=4.8, nice=0.0, system=4.8, idle=90.5, iowait=0.0,
-                 irq=0.0, softirq=0.0, steal=0.0, guest=0.0, guest_nice=0.0)
+      scputimes(user=4.8, system=4.8, idle=90.5, nice=0.0, iowait=0.0,
+                irq=0.0, softirq=0.0, steal=0.0, guest=0.0, guest_nice=0.0)
       >>>
 
     *interval* and *percpu* arguments have the same meaning as in
@@ -2280,25 +2357,13 @@ if hasattr(_psplatform, "cpu_freq"):
                 return ret[0]
             else:
                 currs, mins, maxs = 0.0, 0.0, 0.0
-                set_none = False
                 for cpu in ret:
                     currs += cpu.current
-                    # On FreeBSD min/max are None if the sysctl value
-                    # can't be parsed.
-                    if cpu.min is None or cpu.max is None:
-                        set_none = True
-                        continue
                     mins += cpu.min
                     maxs += cpu.max
-
                 current = currs / num_cpus
-
-                if set_none:
-                    min_ = max_ = None
-                else:
-                    min_ = mins / num_cpus
-                    max_ = maxs / num_cpus
-
+                min_ = mins / num_cpus
+                max_ = maxs / num_cpus
                 return _ntp.scpufreq(current, min_, max_)
 
     __all__.append("cpu_freq")
@@ -2323,7 +2388,7 @@ def getloadavg() -> tuple[float, float, float]:
 # =====================================================================
 
 
-def virtual_memory() -> svmem:
+def memory_physical() -> smem:
     """Return statistics about system memory usage as a named tuple.
 
     The fields vary by platform (see official doc), but the following
@@ -2356,13 +2421,13 @@ def virtual_memory() -> svmem:
     On Windows `available` and `free` are the same.
     """
     global _TOTAL_PHYMEM
-    ret = _psplatform.virtual_memory()
+    ret = _psplatform.memory_physical()
     # cached for later use in Process.memory_percent()
     _TOTAL_PHYMEM = ret.total
     return ret
 
 
-def swap_memory() -> sswap:
+def memory_swap() -> sswap:
     """Return system swap memory statistics as a named tuple including
     the following fields:
 
@@ -2375,7 +2440,19 @@ def swap_memory() -> sswap:
 
     `sin` and `sout` on Windows are meaningless and always set to 0.
     """
-    return _psplatform.swap_memory()
+    return _psplatform.memory_swap()
+
+
+# DEPRECATED (soft)
+def virtual_memory() -> smem:
+    """SOFT-DEPRECATED alias for memory_physical()."""
+    return memory_physical()
+
+
+# DEPRECATED (soft)
+def swap_memory() -> sswap:
+    """SOFT-DEPRECATED alias for memory_swap()."""
+    return memory_swap()
 
 
 # =====================================================================
@@ -2392,14 +2469,14 @@ def disk_usage(path: str) -> sdiskusage:
 
 
 def disk_partitions(all: bool = False) -> list[sdiskpart]:
-    """Return mounted partitions as a list of
-    (device, mountpoint, fstype, opts) named tuple.
+    """Return mounted filesystems as a list of
+    (device, mountpoint, fstype, opts) named tuple, one per mount.
 
     `opts` field is a raw string separated by commas indicating mount
     options which may vary depending on the platform.
 
-    If *all* parameter is False return physical devices only and ignore
-    all others.
+    If *all* parameter is False try to skip virtual filesystems such as
+    tmpfs and sysfs.
     """
     return _psplatform.disk_partitions(all)
 
@@ -2425,8 +2502,10 @@ def disk_io_counters(
      - read_merged_count (Linux): number of merged reads
      - write_merged_count (Linux): number of merged writes
 
-    If *perdisk* is True return the same information for every
-    physical disk as a dictionary with partition names as the keys.
+    If *perdisk* is True return the same information per device, as a
+    dictionary with device names as the keys. On Linux this includes
+    partitions and virtual devices (e.g. "sda1", "dm-0", "loop0"). On
+    Windows and macOS only whole disks.
 
     If *nowrap* is True (default), counters that overflow and wrap to
     zero are automatically adjusted so they never decrease (this can
@@ -2473,7 +2552,7 @@ def net_io_counters(
      - errout:       total number of errors while sending
      - dropin:       total number of incoming packets which were dropped
      - dropout:      total number of outgoing packets which were dropped
-                     (always 0 on macOS and BSD)
+                     (always 0 on macOS and NetBSD)
 
     If *pernic* is True return the same information for every
     network interface as a dictionary with interface names as the
@@ -2548,7 +2627,8 @@ def net_if_addrs() -> dict[str, list[snicaddr]]:
       unconfigured NIC).
     - address: the primary NIC address
     - netmask: the netmask address
-    - broadcast: the broadcast address; always None on Windows
+    - broadcast: the broadcast address; on Windows it is calculated from
+      the netmask
     - ptp: a "point to point" address (typically a VPN); always None on
       Windows
     """
@@ -2608,7 +2688,7 @@ def net_if_stats() -> dict[str, snicstats]:
      - isup: whether the interface is up (bool)
      - duplex: can be either `NIC_DUPLEX_FULL`, `NIC_DUPLEX_HALF` or
                `NIC_DUPLEX_UNKNOWN`
-     - speed: the NIC speed expressed in mega bits (MB); if it can't
+     - speed: the NIC speed expressed in megabits (Mbps); if it can't
               be determined (e.g. 'localhost') it will be set to 0.
      - mtu: the maximum transmission unit expressed in bytes.
      - flags: a string of comma-separated flags on the interface.
@@ -2621,7 +2701,7 @@ def net_if_stats() -> dict[str, snicstats]:
 # =====================================================================
 
 
-# Linux, macOS
+# Linux, FreeBSD
 if hasattr(_psplatform, "sensors_temperatures"):
 
     def sensors_temperatures(
@@ -2714,7 +2794,7 @@ def users() -> list[suser]:
     """Return users currently connected on the system as a list of
     named tuples including the following fields:
 
-     - user: the name of the user
+     - name: the name of the user
      - terminal: the tty or pseudo-tty associated with the user, if any.
      - host: the host name associated with the entry, if any.
      - started: the creation time as a floating point number expressed in
@@ -2792,6 +2872,42 @@ if hasattr(_psplatform, "heap_info"):
 
 
 # =====================================================================
+# --- configuration
+# =====================================================================
+
+if LINUX or SUNOS or AIX:
+
+    def set_procfs_path(path: str) -> None:
+        """Set PROCFS_PATH, the path where the /proc filesystem is
+        mounted (e.g. "/host/proc" inside a container).
+
+        *path* must be an existing directory, else OSError is raised.
+        Prefer this over assigning PROCFS_PATH directly, as it also
+        resets internal caches that depend on it.
+        """
+        global PROCFS_PATH, _TOTAL_PHYMEM, _LOWEST_PID
+        path = os.fspath(path)  # accept a pathlib path
+        if not isinstance(path, str):
+            msg = f"path must be a str (got {type(path)})"
+            raise TypeError(msg)
+        os.scandir(path).close()  # raise if not an existing directory
+        # Store path as absolute in case it's relative (e.g. foo ->
+        # $cwd/foo), so that a later chdir() can't break reads. This
+        # also drops trailing slashes.
+        PROCFS_PATH = os.path.abspath(path)
+
+        # clear caches
+        _TOTAL_PHYMEM = None
+        _LOWEST_PID = None
+        process_iter.cache_clear()
+        _wrap_numbers.cache_clear()
+        _last_cpu_times.clear()
+        _last_per_cpu_times.clear()
+        _last_cpu_times_2.clear()
+        _last_per_cpu_times_2.clear()
+
+    if os.environ.get("PSUTIL_PROCFS_PATH"):
+        set_procfs_path(os.environ["PSUTIL_PROCFS_PATH"])
 
 
 def _set_debug(value):
@@ -2803,5 +2919,7 @@ def _set_debug(value):
     psutil._common.PSUTIL_DEBUG = bool(value)
     _psutil.set_debug(bool(value))
 
+
+# ---
 
 del memoize_when_activated

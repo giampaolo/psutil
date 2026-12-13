@@ -8,9 +8,9 @@
 #include <Python.h>
 #include <stdlib.h>
 #if defined(PSUTIL_FREEBSD)
-#include <malloc_np.h>
+    #include <malloc_np.h>
 #else
-#include <malloc.h>
+    #include <malloc.h>
 #endif
 
 #include "../../arch/all/init.h"
@@ -23,7 +23,7 @@
 PyObject *
 psutil_heap_info(PyObject *self, PyObject *args) {
     uint64_t epoch = 0;
-    uint64_t allocated = 0, active = 0, mapped = 0;
+    uint64_t allocated = 0, mapped = 0;
     size_t sz_epoch = sizeof(epoch);
     size_t sz_val;
     int ret;

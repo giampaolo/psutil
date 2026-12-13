@@ -1,6 +1,7 @@
 include .clang-format
 include .dprint.jsonc
 include .gitignore
+include AGENTS.md
 include CONTRIBUTING.md
 include HISTORY.rst
 include INSTALL.rst
@@ -149,10 +150,9 @@ include scripts/internal/docs/rst_unused_targets.py
 include scripts/internal/download_wheels.py
 include scripts/internal/find_broken_links.py
 include scripts/internal/generate_manifest.py
-include scripts/internal/git_pre_commit.py
+include scripts/internal/git_pre_commit.sh
 include scripts/internal/install-pydeps.sh
 include scripts/internal/install-sysdeps.sh
-include scripts/internal/install_pip.py
 include scripts/internal/print/access_denied.py
 include scripts/internal/print/announce.py
 include scripts/internal/print/api_speed.py
@@ -161,7 +161,6 @@ include scripts/internal/print/dist.py
 include scripts/internal/print/downloads.py
 include scripts/internal/print/hashes.py
 include scripts/internal/print/sysinfo.py
-include scripts/internal/purge_installation.py
 include scripts/iotop.py
 include scripts/killall.py
 include scripts/meminfo.py

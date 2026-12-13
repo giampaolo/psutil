@@ -6,16 +6,16 @@
 
 // Fixes clash between winsock2.h and windows.h
 #if defined(PSUTIL_WINDOWS)
-#define WIN32_LEAN_AND_MEAN
+    #define WIN32_LEAN_AND_MEAN
 #endif
 
 #include <Python.h>
 #include <stdarg.h>
 #include <math.h>
 #if defined(PSUTIL_WINDOWS)
-#include <winsock2.h>
+    #include <winsock2.h>
 #else
-#include <sys/socket.h>
+    #include <sys/socket.h>
 #endif
 
 #include "init.h"

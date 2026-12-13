@@ -3,7 +3,8 @@
 
 BasedOnStyle: Google
 AlignAfterOpenBracket: BlockIndent
-AlignTrailingComments: false
+AlignConsecutiveMacros: Consecutive
+AlignTrailingComments: true
 AllowAllArgumentsOnNextLine: true
 AllowAllParametersOfDeclarationOnNextLine: true
 AllowShortBlocksOnASingleLine: Never
@@ -36,14 +37,26 @@ BraceWrapping:
 BitFieldColonSpacing: After
 BreakBeforeBinaryOperators: NonAssignment
 BreakBeforeBraces: Custom
+BreakBinaryOperations:
+  Default: Never
+  PerOperator:
+    - Operators: ["&&", "||", "|"]
+      Style: OnePerLine
 BreakStringLiterals: true
 ColumnLimit: 79
 DerivePointerAlignment: false
+EnumTrailingComma: Insert
 IndentCaseBlocks: true
 IndentCaseLabels: true
+IndentPPDirectives: Leave
 IndentWidth: 4
 MaxEmptyLinesToKeep: 2
+NumericLiteralCase:
+  HexDigit: Upper
+  Prefix: Lower
+  ExponentLetter: Lower
 PointerAlignment: Right
+RemoveParentheses: ReturnStatement
 SortIncludes: false
 SpaceBeforeParens: ControlStatementsExceptControlMacros
 UseTab: Never

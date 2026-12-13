@@ -61,14 +61,14 @@ psutil_net_io_counters(PyObject *self, PyObject *args) {
     for (i = 0; i < tot; i++) {
         py_ifc_info = Py_BuildValue(
             "(KKKKKKKK)",
-            statp[i].obytes,  // bytes sent
-            statp[i].ibytes,  // bytes received
-            statp[i].opackets,  // packets sent
-            statp[i].ipackets,  // packets received
-            statp[i].ierrors,  // input errors
-            statp[i].oerrors,  // output errors
+            statp[i].obytes,      // bytes sent
+            statp[i].ibytes,      // bytes received
+            statp[i].opackets,    // packets sent
+            statp[i].ipackets,    // packets received
+            statp[i].ierrors,     // input errors
+            statp[i].oerrors,     // output errors
             statp[i].if_iqdrops,  // dropped on input
-            statp[i].xmitdrops  // not transmitted
+            statp[i].xmitdrops    // not transmitted
         );
         if (!py_ifc_info)
             goto error;

@@ -83,8 +83,12 @@ psutil_net_io_counters(PyObject *self, PyObject *args) {
         ierrs = (kstat_named_t *)kstat_data_lookup(ksp, "ierrors");
         oerrs = (kstat_named_t *)kstat_data_lookup(ksp, "oerrors");
 
-        if ((rbytes == NULL) || (wbytes == NULL) || (rpkts == NULL)
-            || (wpkts == NULL) || (ierrs == NULL) || (oerrs == NULL))
+        if ((rbytes == NULL)
+            || (wbytes == NULL)
+            || (rpkts == NULL)
+            || (wpkts == NULL)
+            || (ierrs == NULL)
+            || (oerrs == NULL))
         {
             psutil_runtime_error("kstat_data_lookup() failed");
             goto error;
@@ -100,7 +104,7 @@ psutil_net_io_counters(PyObject *self, PyObject *args) {
                 ierrs->value.ui32,
                 oerrs->value.ui32,
                 0,  // dropin not supported
-                0  // dropout not supported
+                0   // dropout not supported
             );
         }
         else {
@@ -113,7 +117,7 @@ psutil_net_io_counters(PyObject *self, PyObject *args) {
                 ierrs->value.ui32,
                 oerrs->value.ui32,
                 0,  // dropin not supported
-                0  // dropout not supported
+                0   // dropout not supported
             );
         }
         if (!py_ifc_info)
@@ -356,7 +360,8 @@ psutil_net_connections(PyObject *self, PyObject *args) {
 
         if (getcode != MOREDATA
             || ctlbuf.len < (int)sizeof(struct T_optmgmt_ack)
-            || toa.PRIM_type != T_OPTMGMT_ACK || toa.MGMT_flags != T_SUCCESS)
+            || toa.PRIM_type != T_OPTMGMT_ACK
+            || toa.MGMT_flags != T_SUCCESS)
         {
             break;
         }
@@ -366,8 +371,10 @@ psutil_net_connections(PyObject *self, PyObject *args) {
             psutil_runtime_error("ERROR_ACK");
             goto error;
         }
-        if (getcode == 0 && ctlbuf.len >= (int)sizeof(struct T_optmgmt_ack)
-            && toa.PRIM_type == T_OPTMGMT_ACK && toa.MGMT_flags == T_SUCCESS)
+        if (getcode == 0
+            && ctlbuf.len >= (int)sizeof(struct T_optmgmt_ack)
+            && toa.PRIM_type == T_OPTMGMT_ACK
+            && toa.MGMT_flags == T_SUCCESS)
         {
             psutil_runtime_error("ERROR_T_OPTMGMT_ACK");
             goto error;

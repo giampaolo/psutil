@@ -31,10 +31,10 @@ psutil_net_io_counters(PyObject *self, PyObject *args) {
     if (py_retdict == NULL)
         return NULL;
 
-    mib[0] = CTL_NET;  // networking subsystem
-    mib[1] = PF_ROUTE;  // type of information
-    mib[2] = 0;  // protocol (IPPROTO_xxx)
-    mib[3] = 0;  // address family
+    mib[0] = CTL_NET;         // networking subsystem
+    mib[1] = PF_ROUTE;        // type of information
+    mib[2] = 0;               // protocol (IPPROTO_xxx)
+    mib[3] = 0;               // address family
     mib[4] = NET_RT_IFLIST2;  // operation
     mib[5] = 0;
 

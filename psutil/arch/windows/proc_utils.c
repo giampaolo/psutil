@@ -46,7 +46,8 @@ phandle_is_running(HANDLE hProcess, DWORD pid) {
         if (GetLastError() == ERROR_ACCESS_DENIED) {
             // Can't query the handle, but it's open, so the process
             // exists.
-            psutil_debug("GetExitCodeProcess -> ERROR_ACCESS_DENIED (ignored)"
+            psutil_debug(
+                "GetExitCodeProcess -> ERROR_ACCESS_DENIED (ignored)"
             );
             SetLastError(0);
             return 1;
@@ -171,7 +172,7 @@ psutil_raise_for_nt_status(DWORD pid, NTSTATUS status, const char *syscall) {
         // report the original NTSTATUS failure instead
         PyErr_Clear();
     }
-    return psutil_SetFromNTStatusErr(status, syscall);
+    return psutil_oserror_ntstatus(status, syscall);
 }
 
 
@@ -213,7 +214,7 @@ psutil_proc_table(PVOID *retBuffer) {
     }
 
     if (!NT_SUCCESS(status)) {
-        psutil_SetFromNTStatusErr(
+        psutil_oserror_ntstatus(
             status, "NtQuerySystemInformation(SystemProcessInformation)"
         );
         free(buffer);

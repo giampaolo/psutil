@@ -14,7 +14,7 @@
 // Return the number of logical, active CPUs. Return 0 if undetermined.
 // See discussion at: https://bugs.python.org/issue33166#msg314631
 static unsigned int
-psutil_get_num_cpus(int fail_on_err) {
+get_num_cpus(int fail_on_err) {
     unsigned int ncpus;
 
     ncpus = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
@@ -67,7 +67,7 @@ psutil_per_cpu_times(PyObject *self, PyObject *args) {
         return NULL;
 
     // retrieves number of processors
-    ncpus = psutil_get_num_cpus(1);
+    ncpus = get_num_cpus(1);
     if (ncpus == 0)
         goto error;
 
@@ -89,7 +89,7 @@ psutil_per_cpu_times(PyObject *self, PyObject *args) {
         &retlen
     );
     if (!NT_SUCCESS(status)) {
-        psutil_SetFromNTStatusErr(
+        psutil_oserror_ntstatus(
             status,
             "NtQuerySystemInformation(SystemProcessorPerformanceInformation)"
         );
@@ -140,7 +140,7 @@ PyObject *
 psutil_cpu_count_logical(PyObject *self, PyObject *args) {
     unsigned int ncpus;
 
-    ncpus = psutil_get_num_cpus(0);
+    ncpus = get_num_cpus(0);
     if (ncpus != 0)
         return Py_BuildValue("I", ncpus);
     else
@@ -170,8 +170,9 @@ psutil_cpu_count_cores(PyObject *self, PyObject *args) {
                 if (buffer) {
                     free(buffer);
                 }
-                buffer = (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX
-                )malloc(length);
+                buffer = (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)malloc(
+                    length
+                );
                 if (NULL == buffer) {
                     PyErr_NoMemory();
                     return NULL;
@@ -239,7 +240,7 @@ psutil_cpu_stats(PyObject *self, PyObject *args) {
     ULONG syscalls;
 
     // retrieves number of processors
-    ncpus = psutil_get_num_cpus(1);
+    ncpus = get_num_cpus(1);
     if (ncpus == 0)
         goto error;
 
@@ -258,7 +259,7 @@ psutil_cpu_stats(PyObject *self, PyObject *args) {
         NULL
     );
     if (!NT_SUCCESS(status)) {
-        psutil_SetFromNTStatusErr(
+        psutil_oserror_ntstatus(
             status, "NtQuerySystemInformation(SystemPerformanceInformation)"
         );
         goto error;
@@ -280,7 +281,7 @@ psutil_cpu_stats(PyObject *self, PyObject *args) {
         &retlen
     );
     if (!NT_SUCCESS(status)) {
-        psutil_SetFromNTStatusErr(
+        psutil_oserror_ntstatus(
             status, "NtQuerySystemInformation(SystemInterruptInformation)"
         );
         goto error;
@@ -309,7 +310,7 @@ psutil_cpu_stats(PyObject *self, PyObject *args) {
         &retlen
     );
     if (!NT_SUCCESS(status)) {
-        psutil_SetFromNTStatusErr(
+        psutil_oserror_ntstatus(
             status,
             "NtQuerySystemInformation(SystemProcessorPerformanceInformation)"
         );
@@ -327,7 +328,7 @@ psutil_cpu_stats(PyObject *self, PyObject *args) {
     free(InterruptInformation);
     free(sppi);
     return Py_BuildValue(
-        "kkkk", ctx_switches, interrupts, (unsigned long)dpcs, syscalls
+        "kkKk", ctx_switches, interrupts, (unsigned long long)dpcs, syscalls
     );
 
 error:
@@ -352,7 +353,7 @@ psutil_cpu_freq(PyObject *self, PyObject *args) {
     unsigned int ncpus;
 
     // Get the number of CPUs.
-    ncpus = psutil_get_num_cpus(1);
+    ncpus = get_num_cpus(1);
     if (ncpus == 0)
         return NULL;
 
@@ -367,7 +368,7 @@ psutil_cpu_freq(PyObject *self, PyObject *args) {
     // Syscall.
     ret = CallNtPowerInformation(ProcessorInformation, NULL, 0, pBuffer, size);
     if (!NT_SUCCESS(ret)) {
-        psutil_SetFromNTStatusErr(ret, "CallNtPowerInformation");
+        psutil_oserror_ntstatus(ret, "CallNtPowerInformation");
         goto error;
     }
 

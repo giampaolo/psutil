@@ -46,7 +46,7 @@ psutil_disk_io_counters(PyObject *self, PyObject *args) {
                     kio.nread,
                     kio.nwritten,
                     kio.rtime / 1000 / 1000,  // from nano to milli secs
-                    kio.wtime / 1000 / 1000  // from nano to milli secs
+                    kio.wtime / 1000 / 1000   // from nano to milli secs
                 );
                 if (!py_disk_info)
                     goto error;
@@ -103,8 +103,8 @@ psutil_disk_partitions(PyObject *self, PyObject *args) {
         if (!pylist_append_fmt(
                 py_retlist,
                 "(OOss)",
-                py_dev,  // device
-                py_mountp,  // mount point
+                py_dev,         // device
+                py_mountp,      // mount point
                 mt.mnt_fstype,  // fs type
                 mt.mnt_mntopts  // options
             ))

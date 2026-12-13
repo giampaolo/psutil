@@ -21,8 +21,8 @@
 //
 // This formula comes from linux's include/linux/sched/loadavg.h
 // https://github.com/torvalds/linux/blob/345671ea0f9258f410eb057b9ced9cefbbe5dc78/include/linux/sched/loadavg.h#L20-L23
-#define LOADAVG_FACTOR_1F 0.9200444146293232478931553241
-#define LOADAVG_FACTOR_5F 0.9834714538216174894737477501
+#define LOADAVG_FACTOR_1F  0.9200444146293232478931553241
+#define LOADAVG_FACTOR_5F  0.9834714538216174894737477501
 #define LOADAVG_FACTOR_15F 0.9944598480048967508795473394
 // The time interval in seconds between taking load counts, same as Linux
 #define SAMPLING_INTERVAL 5
@@ -32,7 +32,12 @@ double load_avg_5m = 0;
 double load_avg_15m = 0;
 
 // clang-format off
-#ifdef Py_GIL_DISABLED
+#if defined(Py_TARGET_ABI3T)
+    // PyMutex is not in the limited API
+    static SRWLOCK mutex = SRWLOCK_INIT;
+    #define MUTEX_LOCK(m) AcquireSRWLockExclusive(m)
+    #define MUTEX_UNLOCK(m) ReleaseSRWLockExclusive(m)
+#elif defined(Py_GIL_DISABLED)
     static PyMutex mutex;
     #define MUTEX_LOCK(m) PyMutex_Lock(m)
     #define MUTEX_UNLOCK(m) PyMutex_Unlock(m)
@@ -43,8 +48,8 @@ double load_avg_15m = 0;
 // clang-format on
 
 
-VOID CALLBACK
-LoadAvgCallback(PVOID hCounter, BOOLEAN timedOut) {
+static VOID CALLBACK
+loadavg_callback(PVOID hCounter, BOOLEAN timedOut) {
     PDH_FMT_COUNTERVALUE displayValue;
     double currentLoad;
     PDH_STATUS err;
@@ -108,7 +113,7 @@ psutil_init_loadavg_counter(PyObject *self, PyObject *args) {
     ret = RegisterWaitForSingleObject(
         &waitHandle,
         event,
-        (WAITORTIMERCALLBACK)LoadAvgCallback,
+        (WAITORTIMERCALLBACK)loadavg_callback,
         (PVOID)hCounter,
         INFINITE,
         WT_EXECUTEDEFAULT
@@ -127,7 +132,7 @@ psutil_init_loadavg_counter(PyObject *self, PyObject *args) {
 // `init_loadavg_counter()` must be called first to engage the
 // mechanism that records load values.
 PyObject *
-psutil_get_loadavg(PyObject *self, PyObject *args) {
+psutil_getloadavg(PyObject *self, PyObject *args) {
     MUTEX_LOCK(&mutex);
     double load_avg_1m_l = load_avg_1m;
     double load_avg_5m_l = load_avg_5m;

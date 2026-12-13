@@ -1,22 +1,15 @@
-syntax: glob
-*.al
 *.bak
 *.egg-info
-*.la
-*.lo
-*.o
 *.orig
 *.pyc
 *.pyd
 *.rej
 *.so
 *.swp
-.failed-tests.txt
-.cache/
+.coverage
 .idea/
-.tox/
+.venv/
 build/
 docs/_build/
 dist/
 wheelhouse/
-.tests/

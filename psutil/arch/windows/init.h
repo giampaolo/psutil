@@ -14,31 +14,29 @@
 extern SYSTEM_INFO PSUTIL_SYSTEM_INFO;
 extern CRITICAL_SECTION PSUTIL_CRITICAL_SECTION;
 
-#define MALLOC(x) HeapAlloc(GetProcessHeap(), 0, (x))
+#define MALLOC(x)      HeapAlloc(GetProcessHeap(), 0, (x))
 #define MALLOC_ZERO(x) HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (x))
-#define FREE(x) HeapFree(GetProcessHeap(), 0, (x))
+#define FREE(x)        HeapFree(GetProcessHeap(), 0, (x))
 
-#define _NT_FACILITY_MASK 0xfff
+#define _NT_FACILITY_MASK  0xFFF
 #define _NT_FACILITY_SHIFT 16
 #define _NT_FACILITY(status) \
     ((((ULONG)(status)) >> _NT_FACILITY_SHIFT) & _NT_FACILITY_MASK)
 
-#define NT_NTWIN32(status) (_NT_FACILITY(status) == FACILITY_WIN32)
-#define WIN32_FROM_NTSTATUS(status) (((ULONG)(status)) & 0xffff)
+#define NT_NTWIN32(status)          (_NT_FACILITY(status) == FACILITY_WIN32)
+#define WIN32_FROM_NTSTATUS(status) (((ULONG)(status)) & 0xFFFF)
 
 #define LO_T 1e-7
 #define HI_T 429.4967296
 
 #ifndef AF_INET6
-#define AF_INET6 23
+    #define AF_INET6 23
 #endif
 
-double psutil_FiletimeToUnixTime(FILETIME ft);
-double psutil_LargeIntegerToUnixTime(LARGE_INTEGER li);
+double psutil_filetime_to_unix(FILETIME ft);
+double psutil_largeint_to_unix(LARGE_INTEGER li);
 int psutil_setup_windows(void);
-PVOID psutil_GetProcAddress(LPCSTR libname, LPCSTR procname);
-PVOID psutil_GetProcAddressFromLib(LPCSTR libname, LPCSTR procname);
-PVOID psutil_SetFromNTStatusErr(NTSTATUS status, const char *syscall);
+PVOID psutil_oserror_ntstatus(NTSTATUS status, const char *syscall);
 
 extern PyObject *TimeoutExpired;
 extern PyObject *TimeoutAbandoned;
@@ -56,12 +54,11 @@ int psutil_set_se_debug();
 #define PSUTIL_FIRST_PROCESS(Processes) \
     ((PSYSTEM_PROCESS_INFORMATION)(Processes))
 
-#define PSUTIL_NEXT_PROCESS(Process)                                              \
-    (((PSYSTEM_PROCESS_INFORMATION)(Process))->NextEntryOffset                    \
-         ? (PSYSTEM_PROCESS_INFORMATION)((PCHAR)(Process)                         \
-                                         + ((PSYSTEM_PROCESS_INFORMATION)(Process \
-                                            ))                                    \
-                                               ->NextEntryOffset)                 \
+#define PSUTIL_NEXT_PROCESS(Process)                                                \
+    (((PSYSTEM_PROCESS_INFORMATION)(Process))->NextEntryOffset                      \
+         ? (PSYSTEM_PROCESS_INFORMATION)((PCHAR)(Process)                           \
+                                         + ((PSYSTEM_PROCESS_INFORMATION)(Process)) \
+                                               ->NextEntryOffset)                   \
          : NULL)
 
 int psutil_proc_table(PVOID *retBuffer);
@@ -77,12 +74,13 @@ PyObject *psutil_cpu_times(PyObject *self, PyObject *args);
 PyObject *psutil_disk_io_counters(PyObject *self, PyObject *args);
 PyObject *psutil_disk_partitions(PyObject *self, PyObject *args);
 PyObject *psutil_disk_usage(PyObject *self, PyObject *args);
-PyObject *psutil_get_loadavg();
+PyObject *psutil_drive_devices(PyObject *self, PyObject *args);
+PyObject *psutil_getloadavg(PyObject *self, PyObject *args);
 PyObject *psutil_get_open_files(HANDLE hProcess);
 PyObject *psutil_getpagesize(PyObject *self, PyObject *args);
 PyObject *psutil_heap_info(PyObject *self, PyObject *args);
 PyObject *psutil_heap_trim(PyObject *self, PyObject *args);
-PyObject *psutil_init_loadavg_counter();
+PyObject *psutil_init_loadavg_counter(PyObject *self, PyObject *args);
 PyObject *psutil_net_connections(PyObject *self, PyObject *args);
 PyObject *psutil_net_if_addrs(PyObject *self, PyObject *args);
 PyObject *psutil_net_if_stats(PyObject *self, PyObject *args);
@@ -115,7 +113,6 @@ PyObject *psutil_proc_threads(PyObject *self, PyObject *args);
 PyObject *psutil_proc_times(PyObject *self, PyObject *args);
 PyObject *psutil_proc_username(PyObject *self, PyObject *args);
 PyObject *psutil_proc_wait(PyObject *self, PyObject *args);
-PyObject *psutil_QueryDosDevice(PyObject *self, PyObject *args);
 PyObject *psutil_sensors_battery(PyObject *self, PyObject *args);
 PyObject *psutil_swap_percent(PyObject *self, PyObject *args);
 PyObject *psutil_boot_time(PyObject *self, PyObject *args);

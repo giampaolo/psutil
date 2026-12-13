@@ -2,64 +2,84 @@
 #
 # - To use this on Windows install Git For Windows first, then launch a Git
 #   Bash Shell.
-# - To use a specific Python version run: `make install PYTHON=python3.13`.
+# - Everything runs from .venv, so run `make venv` first. To use a
+#   specific Python version: `make venv PYTHON=python3.13`.
 # - To append an argument to a command use ARGS, e.g: `make test ARGS="-k
 #   some_test`.
-# - Needs GNU make >= 4.0, and must also parse with BSD make, which runs
-#   `make ci-test` on the *BSD CI. BSD make dies on a `:` inside `$(...)`,
-#   so keep those out of file scope. Other GNU-only bits are fine as long
-#   as they stay in targets the BSDs don't run.
+# - Needs GNU make >= 4.0 (`gmake` on BSD).
 
 # Configurable
-PYTHON = python3
+VENV ?= $(CURDIR)/.venv
+PYTHON = $(if $(filter $(OS),Windows_NT),python,python3)
 ARGS =
-FILES =
 
-PYTHON_ENV_VARS = PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL_TESTING=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+GROUP = dev
+STAGED =
+PYTHON_ENV_VARS = PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL_TESTING=1 PSUTIL_WERROR=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 SUDO = $(if $(filter $(OS),Windows_NT),,sudo -E)
 DPRINT = ~/.dprint/bin/dprint
-DPRINT_FILES = '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.js' '*.css' '.clang-format'
-INSTALL_PYDEPS = PYTHON=$(PYTHON) ./scripts/internal/install-pydeps.sh
+DPRINT_FILES = '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.js' '*.css' '*.sh' '.clang-format'
+INSTALL_PYDEPS = PYTHON="$(PYTHON)" VENV="$(VENV)" ./scripts/internal/install-pydeps.sh
+
+# put the venv first in PATH
+ifeq ($(OS),Windows_NT)
+export PATH := $(VENV)/Scripts;$(PATH)
+else
+export PATH := $(VENV)/bin:$(PATH)
+endif
+
+# Require .venv, else we'd silently use the system python3. (.DEFAULT is
+# what bash completion runs.)
+ifeq ($(shell test -d "$(VENV)" && echo 1),)
+ifneq ($(filter-out .DEFAULT venv clean help install-sysdeps%,$(MAKECMDGOALS)),)
+$(error $(VENV) is missing, run `make venv` first)
+endif
+endif
 
 # `make` called with no args is like `make help`
 .DEFAULT_GOAL := help
-.MAIN: help  # BSD make support
-.PHONY: build test
+.PHONY: build clean test venv
 
-# install git hook (skipped in worktrees, where .git is a file)
-_ := $(shell test -d .git && mkdir -p .git/hooks/ && ln -sf ../../scripts/internal/git_pre_commit.py .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit)
+# install git hook (skipped in worktrees, where .git is a file, and on
+# Windows, where ln makes a copy)
+ifneq ($(OS),Windows_NT)
+_ := $(shell test -d .git && mkdir -p .git/hooks/ && ln -sf ../../scripts/internal/git_pre_commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit)
+endif
 
 # ===================================================================
 # Install
 # ===================================================================
 
-clean:  ## Remove all build files.
-	@rm -rfv `find . \
-		-type d -name __pycache__ \
-		-o -type f -name \*.bak \
-		-o -type f -name \*.orig \
-		-o -type f -name \*.pyc \
-		-o -type f -name \*.pyd \
-		-o -type f -name \*.pyo \
-		-o -type f -name \*.rej \
-		-o -type f -name \*.so \
-		-o -type f -name \*~ \
-		-o -name \*@psutil-\*`
-	@rm -rfv \
-		*.core \
+clean:  ## Remove build and temp files.
+	@# generic
+	@rm -rfv -- \
 		*.egg-info \
-		*\@psutil-* \
 		.coverage \
-		.failed-tests.txt \
 		.pytest_cache \
 		.ruff_cache/ \
-		.tests \
 		build/ \
 		dist/ \
 		docs/_build/ \
 		htmlcov/ \
 		pytest-cache-files* \
 		wheelhouse
+	@find . -path './.*' -prune -o \( \
+		-type d -name __pycache__ \
+		-o -type f \( \
+			-name '*.bak' \
+			-o -name '*.orig' \
+			-o -name '*.pyd' \
+			-o -name '*.rej' \
+			-o -name '*.so' \
+			-o -name '*~' \
+		\) \
+	\) -prune -exec rm -rfv -- {} +
+	@# psutil specific
+	@find . -path './.*' -prune -o -name '*@psutil-*' -prune -exec rm -rfv -- {} +
+	@rm -rfv -- *.core
+
+venv:  ## Create .venv if missing, install all deps (or GROUP=build|docs|lint|test).
+	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --group $(GROUP) --editable .
 
 build:  ## Compile (in parallel) without installing.
 	@# "build_ext -i" copies compiled *.so files in ./psutil directory in order
@@ -68,38 +88,11 @@ build:  ## Compile (in parallel) without installing.
 	$(PYTHON_ENV_VARS) $(PYTHON) setup.py build_ext --inplace
 	$(PYTHON_ENV_VARS) $(PYTHON) -c "import psutil"  # make sure it actually worked
 
-install:  ## Install this package as current user in edit / development mode.
-	# --no-build-isolation: reuse setuptools installed above instead of
-	# downloading another copy into a temporary build env.
-	$(PYTHON_ENV_VARS) $(INSTALL_PYDEPS) --no-build-isolation --editable .
-	$(PYTHON_ENV_VARS) $(PYTHON) -c "import psutil"  # make sure it actually worked
-
-uninstall:  ## Uninstall this package via pip.
-	cd ..; $(PYTHON_ENV_VARS) $(PYTHON) -m pip uninstall -y -v psutil || true
-	$(PYTHON_ENV_VARS) $(PYTHON) scripts/internal/purge_installation.py
-
 install-sysdeps:  ## Install system deps needed to compile psutil.
 	./scripts/internal/install-sysdeps.sh
 
 install-sysdeps-test:  ## Install CLI tools needed to run unit tests.
 	./scripts/internal/install-sysdeps.sh --test-only
-
-# ---
-
-install-pydeps-build:  ## Install python deps necessary to compile psutil.
-	$(INSTALL_PYDEPS) --group build
-
-install-pydeps-test:  ## Install python deps necessary to run unit tests.
-	$(INSTALL_PYDEPS) --group test
-
-install-pydeps-lint:  ## Install python deps necessary to run linters.
-	$(INSTALL_PYDEPS) --group lint
-
-install-pydeps-docs:  ## Install python deps necessary to build the doc.
-	$(INSTALL_PYDEPS) --group docs
-
-install-pydeps-dev:  ## Install python deps meant for local development.
-	$(INSTALL_PYDEPS) --group dev
 
 # ===================================================================
 # Tests
@@ -116,7 +109,7 @@ RUN_TEST_MEMLEAKS = PYTHONMALLOC=malloc $(RUN_TEST) -k test_memleaks.py
 # --- main
 
 test:  ## Run all tests (except memleak tests).
-	# To run a specific test do `make test ARGS=tests/test_process.py::TestProcess::test_cmdline`
+	# To run a specific test do `make test ARGS=tests/test_process.py::TestProcessIdentity::test_cmdline`
 	$(RUN_TEST) $(ARGS)
 
 test-parallel:  ## Run all tests (except memleak tests) in parallel.
@@ -174,13 +167,14 @@ test-posix:  ## POSIX specific tests.
 	$(RUN_TEST) -k "test_posix.py or posix_ or Posix" $(ARGS)
 
 test-platform:  ## Run specific platform tests only.
-	$(RUN_TEST) -k test_`$(PYTHON) -c 'import psutil; print([x.lower() for x in ("LINUX", "BSD", "OSX", "SUNOS", "WINDOWS", "AIX") if getattr(psutil, x)][0])'`.py $(ARGS)
+	$(RUN_TEST) -k test_`$(PYTHON) -c 'import psutil; print([x.lower() for x in ("LINUX", "BSD", "MACOS", "SUNOS", "WINDOWS", "AIX") if getattr(psutil, x)][0].replace("macos", "osx"))'`.py $(ARGS)
 
 # --- special
 
 test-sudo:  ## Run tests requiring root privileges.
 	# Use unittest runner because pytest may not be installed as root.
-	$(SUDO) $(PYTHON_ENV_VARS) $(PYTHON) -m unittest -v tests.test_sudo
+	@# env PATH: sudo resets PATH (secure_path), even with -E.
+	$(SUDO) env PATH="$$PATH" $(PYTHON_ENV_VARS) $(PYTHON) -m unittest -v tests.test_sudo
 
 test-last-failed:  ## Re-run tests which failed on last run
 	$(RUN_TEST) --last-failed $(ARGS)
@@ -197,29 +191,38 @@ coverage:  ## Run test coverage.
 # Linters
 # ===================================================================
 
-# Return a shell pipeline that outputs one file per line. Uses
-# $(FILES) if set, else "git ls-files" with given pattern(s).
-_ls = $(if $(FILES), printf '%s\n' $(FILES), git ls-files $(1))
+# Usage: $(call _ls,'*.c' '*.h'). List the tracked files matching the
+# given glob(s), quoted for xargs. With STAGED=1 (set by the git hook)
+# list only the staged ones, minus deletions.
+_git_files = git $(if $(STAGED),diff --cached --name-only --diff-filter=d,ls-files)
+_ls = $(_git_files) -- $(1) | sed 's/.*/"&"/'
 
 ruff:  ## Run ruff linter.
-	@$(call _ls,'*.py') | xargs $(PYTHON) -m ruff check --output-format=concise
+	@$(call _ls,'*.py') | xargs -r $(PYTHON) -m ruff check --output-format=concise
 
 black:  ## Run black formatter.
-	@$(call _ls,'*.py') | xargs $(PYTHON) -m black --check --safe
+	@$(call _ls,'*.py') | xargs -r $(PYTHON) -m black --check --safe
 
 lint-c:  ## Run C linter.
-	@$(call _ls,'*.c' '*.h') | xargs -P0 -I{} clang-format --dry-run --Werror {}
+	@$(call _ls,'*.c' '*.h') | xargs -r -P0 -I{} clang-format --dry-run --Werror {}
 
-dprint:  ## Run linter for .md / .json / .yml / .js / .css files.
-	@$(call _ls,$(DPRINT_FILES)) | xargs $(DPRINT) check
+dprint:  ## Run linter for .md / .json / .yml / .js / .css / .sh files.
+	@$(call _ls,$(DPRINT_FILES)) | xargs -r $(DPRINT) check --allow-no-files
 
 lint-rst:  ## Run linter for .rst files.
-	@$(call _ls,'*.rst') | xargs $(PYTHON) scripts/internal/docs/rst_unused_targets.py
-	@$(call _ls,'*.rst') | xargs sphinx-lint --enable all --disable line-too-long
-	@$(call _ls,'*.rst') | xargs rstwrap --check
+	@$(call _ls,'*.rst') | xargs -r $(PYTHON) scripts/internal/docs/rst_unused_targets.py
+	@$(call _ls,'*.rst') | xargs -r sphinx-lint --enable all --disable line-too-long
+	@$(call _ls,'*.rst') | xargs -r rstwrap --check
 
 lint-toml:  ## Run linter for pyproject.toml.
-	@$(call _ls,'*.toml') | xargs toml-sort --check
+	@$(call _ls,'*.toml') | xargs -r toml-sort --check
+
+lint-sh:  ## Run linter for .sh files.
+	@$(call _ls,'*.sh') | xargs -r shellcheck -f gcc
+
+lint-manifest:  ## Check that MANIFEST.in is up to date.
+	@$(PYTHON) scripts/internal/generate_manifest.py | diff -q - MANIFEST.in > /dev/null || \
+		{ echo "MANIFEST.in is outdated. Run 'make generate-manifest'."; exit 1; }
 
 lint-all:  ## Run all linters in parallel
 	$(MAKE) -j \
@@ -228,37 +231,39 @@ lint-all:  ## Run all linters in parallel
 		lint-c \
 		dprint \
 		lint-rst \
-		lint-toml
+		lint-toml \
+		lint-sh \
+		lint-manifest
 
 # --- not mandatory linters (just run from time to time)
 
 pylint:  ## Python pylint
-	@$(call _ls,'*.py') | xargs $(PYTHON) -m pylint --rcfile=pyproject.toml --jobs=0 $(ARGS)
+	@$(call _ls,'*.py') | xargs -r $(PYTHON) -m pylint --rcfile=pyproject.toml --jobs=0 $(ARGS)
 
 vulture:  ## Find unused code
-	@$(call _ls,'*.py') | xargs $(PYTHON) -m vulture $(ARGS)
+	@$(call _ls,'*.py') | xargs -r $(PYTHON) -m vulture $(ARGS)
 
 # ===================================================================
 # Fixers
 # ===================================================================
 
 fix-black:  ## Reformat python code with black.
-	@$(call _ls,'*.py') | xargs $(PYTHON) -m black
+	@$(call _ls,'*.py') | xargs -r $(PYTHON) -m black
 
 fix-ruff:  ## Fix ruff errors.
-	@$(call _ls,'*.py') | xargs $(PYTHON) -m ruff check --fix --output-format=concise $(ARGS)
+	@$(call _ls,'*.py') | xargs -r $(PYTHON) -m ruff check --fix --output-format=concise $(ARGS)
 
 fix-c:  ## Reformat C code with clang-format.
-	@$(call _ls,'*.c' '*.h') | xargs -P0 -I{} clang-format -i {}  # parallel exec
+	@$(call _ls,'*.c' '*.h') | xargs -r -P0 -I{} clang-format -i {}  # parallel exec
 
 fix-toml:  ## Fix pyproject.toml
-	@$(call _ls,'*.toml') | xargs toml-sort
+	@$(call _ls,'*.toml') | xargs -r toml-sort
 
 fix-rst:  ## Re-wrap .rst files.
-	@$(call _ls,'*.rst') | xargs rstwrap
+	@$(call _ls,'*.rst') | xargs -r rstwrap
 
-fix-dprint:  ## Reformat .md / .json / .yml / .js / .css files.
-	@$(call _ls,$(DPRINT_FILES)) | xargs $(DPRINT) fmt
+fix-dprint:  ## Reformat .md / .json / .yml / .js / .css / .sh files.
+	@$(call _ls,$(DPRINT_FILES)) | xargs -r $(DPRINT) fmt --allow-no-files
 
 fix-all:  ## Run all code fixers.
 	$(MAKE) fix-ruff
@@ -273,25 +278,17 @@ fix-all:  ## Run all code fixers.
 # ===================================================================
 
 ci-lint:  ## Run all linters on GitHub CI.
-	$(MAKE) install-pydeps-lint
 	test -x $(DPRINT) || curl -fsSL https://dprint.dev/install.sh | sh
 	$(DPRINT) --version
 	clang-format --version
+	shellcheck --version
 	$(MAKE) lint-all
 
-ci-install:  ## Install deps and build on GitHub CI.
-	$(MAKE) install-sysdeps
-	# Editable install: it builds in-place, and having psutil already
-	# installed stops pip from pulling it from PyPI for psleak.
-	$(INSTALL_PYDEPS) --editable .
-	$(MAKE) install-pydeps-test
+ci-test:  ## Run tests on GitHub CI.
 	$(MAKE) print-sysinfo
 	# Warm pywin32's gen_py cache: concurrent first imports of wmi in
 	# the pytest workers corrupt it (EOFError from gencache).
 	if [ "$$OS" = "Windows_NT" ]; then $(PYTHON) -c "import wmi"; fi
-
-ci-test:  ## Run tests on GitHub CI.
-	$(MAKE) ci-install
 	$(MAKE) test-parallel
 
 ci-check-dist:  ## Run all sanity checks re. to the package distribution.
@@ -318,7 +315,7 @@ create-wheels:  ## Create .whl files
 	$(PYTHON_ENV_VARS) $(PYTHON) setup.py bdist_wheel
 
 download-wheels:  ## Download latest wheels hosted on github.
-	$(PYTHON) scripts/internal/download_wheels.py --tokenfile=~/.github.api.key
+	$(PYTHON) scripts/internal/download_wheels.py --tokenfile=~/.keys/github.api.key
 	$(MAKE) print-dist
 
 create-dist:  ## Create .tar.gz + .whl distribution.
@@ -356,7 +353,7 @@ pre-release:  ## Check if we're ready to produce a new release.
 	$(MAKE) clean
 	$(MAKE) create-dist
 	$(MAKE) check-dist
-	$(MAKE) install
+	$(MAKE) build
 	@$(PYTHON) -c \
 		"import requests, sys; \
 		from packaging.version import parse; \
@@ -371,8 +368,8 @@ pre-release:  ## Check if we're ready to produce a new release.
 	$(MAKE) print-dist
 
 release:  ## Upload a new release.
-	$(PYTHON) -m twine upload dist/*.tar.gz
-	$(PYTHON) -m twine upload dist/*.whl
+	$(PYTHON) -m twine upload $(if $(PYPIRC),--config-file "$(PYPIRC)") dist/*.tar.gz
+	$(PYTHON) -m twine upload $(if $(PYPIRC),--config-file "$(PYPIRC)") dist/*.whl
 	$(MAKE) git-tag-release
 
 git-tag-release:  ## Git-tag a new release.

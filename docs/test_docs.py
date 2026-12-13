@@ -117,7 +117,8 @@ def post_title(rst):
     lines = rst.read_text().splitlines()
     for i in range(1, len(lines)):
         if re.fullmatch(r"=+", lines[i].strip()):
-            return lines[i - 1].strip()
+            title = lines[i - 1].strip()
+            return re.sub(r":(?:func|meth):`([^`]+)`", r"\1()", title)
     raise ValueError(f"no RST H1 found in {rst}")
 
 
@@ -334,10 +335,9 @@ class TestHtmlBuild:
                 assert m.group(1) == expected
 
     def test_footer_github_links_resolve(self, subtests):
-        # ablog and codeautolink generate pages with no .rst behind
-        # them (blog/tag/*, blog/2025, _modules/*). Their footer
-        # links used to be built from the page name anyway, so they
-        # 404ed on GitHub.
+        # ablog generates pages with no .rst behind them (blog/tag/*,
+        # blog/2025). Their footer links used to be built from the
+        # page name anyway, so they 404ed on GitHub.
         pat = re.compile(
             r'github\.com/giampaolo/psutil/(?:edit|commits)/master/(\S+?)"'
         )
@@ -512,6 +512,28 @@ class TestRightToc:
 
 
 @pytest.mark.usefixtures("build_html")
+class TestPrevNext:
+
+    def links(self, file):
+        html = read_html(file)
+        return dict(
+            re.findall(r'href="\.\./([^"/]+)/" rel="(prev|next)"', html)
+        )
+
+    def test_pages_outside_sphinx_relations(self, subtests):
+        # blog (ablog) and genindex don't get Sphinx's prev/next;
+        # conf.py fills them in from the root toctree order.
+        expected = {
+            "blog.html": {"changelog": "prev", "timeline": "next"},
+            "devguide.html": {"timeline": "prev", "genindex": "next"},
+            "genindex.html": {"devguide": "prev"},
+        }
+        for file, links in expected.items():
+            with subtests.test(file=file):
+                assert self.links(file) == links
+
+
+@pytest.mark.usefixtures("build_html")
 class TestCodeAutoLink:
     """Checks sphinx-codeautolink integration."""
 
@@ -571,7 +593,7 @@ class TestAtomFeed:
         needle = 'type="application/atom+xml"'
         for html in all_html_pages():
             with subtests.test(page=html.relative_to(HTML_DIR)):
-                head = html.read_text()[:8192]
+                head = html.read_text().split("</head>", 1)[0]
                 assert head.count(needle) == 1
 
 
@@ -584,8 +606,8 @@ class TestOpenGraph:
             if rst.name == "blog.rst":
                 continue
             rel = rst.relative_to(DOCS)
-            if rel.name == "index.rst" and rel.parent == pathlib.Path("."):
-                html_path = HTML_DIR / "index.html"
+            if rel.name == "index.rst":
+                html_path = HTML_DIR / rel.parent / "index.html"
             else:
                 html_path = HTML_DIR / rel.with_suffix("") / "index.html"
             html = html_path.read_text()

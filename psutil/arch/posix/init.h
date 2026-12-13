@@ -8,9 +8,9 @@ extern PyObject *ZombieProcessError;
 
 // convert a timeval struct to a double
 #ifdef PSUTIL_SUNOS
-#define PSUTIL_TV2DOUBLE(t) (((t).tv_nsec * 0.000000001) + (t).tv_sec)
+    #define PSUTIL_TV2DOUBLE(t) (((t).tv_nsec * 0.000000001) + (t).tv_sec)
 #else
-#define PSUTIL_TV2DOUBLE(t) ((t).tv_sec + (t).tv_usec / 1000000.0)
+    #define PSUTIL_TV2DOUBLE(t) ((t).tv_sec + (t).tv_usec / 1000000.0)
 #endif
 
 // clang-format off
@@ -48,7 +48,6 @@ PyObject *psutil_raise_for_pid(pid_t pid, char *msg);
 
 // --- Python wrappers
 
-PyObject *psutil_getpagesize_pywrapper(PyObject *self, PyObject *args);
 PyObject *psutil_net_if_addrs(PyObject *self, PyObject *args);
 PyObject *psutil_net_if_flags(PyObject *self, PyObject *args);
 PyObject *psutil_net_if_is_running(PyObject *self, PyObject *args);

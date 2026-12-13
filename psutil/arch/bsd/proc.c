@@ -13,19 +13,19 @@
 #include <sys/file.h>
 #include <sys/vnode.h>
 #ifdef PSUTIL_FREEBSD
-#include <sys/user.h>
-#include <libutil.h>
+    #include <sys/user.h>
+    #include <libutil.h>
 #endif
 
 #include "../../arch/all/init.h"
 
 
 #ifdef PSUTIL_FREEBSD
-#define KP(field) kp.ki_##field
-#define KP_RU(field) kp.ki_rusage.ru_##field
+    #define KP(field)    kp.ki_##field
+    #define KP_RU(field) kp.ki_rusage.ru_##field
 #else
-#define KP(field) kp.p_##field
-#define KP_RU(field) kp.p_uru_##field
+    #define KP(field)    kp.p_##field
+    #define KP_RU(field) kp.p_uru_##field
 #endif
 
 
@@ -65,7 +65,7 @@ psutil_proc_oneshot_kinfo(PyObject *self, PyObject *args) {
     if (psutil_kinfo_proc(pid, &kp) == -1)
         goto error;
 
-        // Process name
+    // Process name
 #ifdef PSUTIL_FREEBSD
     str_format(name_buf, sizeof(name_buf), "%s", kp.ki_comm);
 #elif defined(PSUTIL_OPENBSD) || defined(PSUTIL_NETBSD)
@@ -110,7 +110,7 @@ psutil_proc_oneshot_kinfo(PyObject *self, PyObject *args) {
     // briefly exceed it. Difference is almost always 16KB. peak_rss is
     // 0 for kernel/root PIDs: we leave it as-is so the caller knows it
     // can't be relied upon.
-    if ((peak_rss < rss && peak_rss != 0)) {
+    if (peak_rss < rss && peak_rss != 0) {
         psutil_debug(
             "pid: %ld, ru_maxrss (%ld KB) < rss (%ld KB); using rss as "
             "peak_rss",
@@ -131,10 +131,10 @@ psutil_proc_oneshot_kinfo(PyObject *self, PyObject *args) {
     create_time = PSUTIL_KPT2DOUBLE(kp.p_ustart);
     user_time = PSUTIL_KPT2DOUBLE(kp.p_uutime);
     sys_time = PSUTIL_KPT2DOUBLE(kp.p_ustime);
-    // OpenBSD and NetBSD provide children user + system times summed
-    // together (no distinction).
+    // OpenBSD and NetBSD only provide children user + system times
+    // summed together
     ch_user_time = PSUTIL_KPT2DOUBLE(kp.p_uctime);
-    ch_sys_time = ch_user_time;
+    ch_sys_time = 0;
 #endif
 
 #ifdef PSUTIL_FREEBSD
@@ -263,7 +263,7 @@ psutil_proc_environ(PyObject *self, PyObject *args) {
     kd = kvm_openfiles(NULL, NULL, NULL, KVM_NO_FILES, errbuf);
 #endif
     if (!kd) {
-        convert_kvm_err("kvm_openfiles", errbuf);
+        psutil_convert_kvm_err("kvm_openfiles", errbuf);
         return NULL;
     }
 
