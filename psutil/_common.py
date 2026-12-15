@@ -489,7 +489,7 @@ class _WrapNumbers:
                     # it wrapped!
                     self.reminders[name][remkey] += old_value
                     self.reminder_keys[name][key].add(remkey)
-                bits.append(input_value + self.reminders[name][remkey])
+                bits.append(input_value + self.reminders[name].get(remkey, 0))
 
             new_dict[key] = tuple(bits)
 
