@@ -41,6 +41,8 @@ EXPECTED_WHEELS = [
     # Free-threading
     "*-cp314-cp314t-manylinux2010_x86_64.*.whl",
     "*-cp314-cp314t-manylinux2014_aarch64.*.whl",
+    "*-cp314-cp314t-musllinux_1_2_x86_64.whl",
+    "*-cp314-cp314t-musllinux_1_2_aarch64.whl",
     "*-cp314-cp314t-macosx_10_15_x86_64.whl",
     "*-cp314-cp314t-macosx_11_0_arm64.whl",
     "*-cp314-cp314t-win_amd64.whl",
@@ -48,6 +50,8 @@ EXPECTED_WHEELS = [
     # Free-threading, stable ABI
     "*-cp315-abi3.abi3t-manylinux2010_x86_64.*.whl",
     "*-cp315-abi3.abi3t-manylinux2014_aarch64.*.whl",
+    "*-cp315-abi3.abi3t-musllinux_1_2_x86_64.whl",
+    "*-cp315-abi3.abi3t-musllinux_1_2_aarch64.whl",
     "*-cp315-abi3.abi3t-macosx_10_15_x86_64.whl",
     "*-cp315-abi3.abi3t-macosx_11_0_arm64.whl",
     "*-cp315-abi3.abi3t-win_amd64.whl",
