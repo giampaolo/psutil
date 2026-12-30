@@ -58,6 +58,12 @@ Fedora:
 
     sudo dnf install gcc python3-devel
 
+SLES / openSUSE:
+
+.. code-block:: bash
+
+    sudo zypper install gcc python3-devel
+
 Arch:
 
 .. code-block:: bash
