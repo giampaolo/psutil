@@ -725,9 +725,24 @@ class TestCpuCountLogical(LinuxTestCase):
     def test_against_sysdev_cpu_online(self):
         with open("/sys/devices/system/cpu/online") as f:
             value = f.read().strip()
-        if "-" in str(value):
-            value = int(value.split('-')[1]) + 1
-            assert psutil.cpu_count() == value
+        assert psutil.cpu_count() == len(_parse_cpulist(value))
+
+    def test_against_sysdev_cpu_online_mocked(self):
+        cases = {
+            "0-7": 8,
+            "0-3,8-11": 8,
+            "0-1,3": 3,
+            "2-4": 3,
+            "0,2,4": 3,
+            "0": 1,
+        }
+        for value, expected in cases.items():
+            content = {"/sys/devices/system/cpu/online": value + "\n"}
+            with mock_open_content(content), mock.patch(
+                "psutil.cpu_count", return_value=expected
+            ) as m:
+                self.test_against_sysdev_cpu_online()
+                assert m.called
 
     @skipif(
         not os.path.exists("/sys/devices/system/cpu"),
